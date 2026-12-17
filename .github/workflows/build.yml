@@ -118,14 +118,15 @@ jobs:
             if [ -s ../src/icon.b64 ]; then
               mkdir -p assets/branding
               base64 -d ../src/icon.b64 > assets/branding/icon.png
-              flutter pub add dev:flutter_launcher_icons
+              # global tool: avoids version conflicts with the app's own dependencies
+              dart pub global activate flutter_launcher_icons >/dev/null 2>&1 || true
               printf 'flutter_launcher_icons:\n  android: true\n  ios: false\n  image_path: "assets/branding/icon.png"\n  min_sdk_android: 21\n  web:\n    generate: true\n    image_path: "assets/branding/icon.png"\n    background_color: "%s"\n    theme_color: "%s"\n' "$SPLASH_COLOR" "$SPLASH_COLOR" > flutter_launcher_icons.yaml
-              dart run flutter_launcher_icons
+              dart pub global run flutter_launcher_icons || echo "::warning::launcher icon step failed — default icon used"
             fi
 
             # optional splash screen (image and/or background color)
             if [ -s ../src/splash.b64 ] || [ "$SPLASH_ON" = "true" ]; then
-              flutter pub add dev:flutter_native_splash
+              dart pub global activate flutter_native_splash >/dev/null 2>&1 || true
               HAS_IMG=0
               if [ -s ../src/splash.b64 ]; then
                 mkdir -p assets/branding
@@ -144,7 +145,7 @@ jobs:
                 [ $HAS_IMG = 1 ] && echo "    image: assets/branding/splash.png"
                 true
               } > flutter_native_splash.yaml
-              dart run flutter_native_splash:create
+              dart pub global run flutter_native_splash:create || echo "::warning::splash step failed — default splash used"
             fi
 
             flutter pub get
@@ -306,17 +307,17 @@ jobs:
             python3 "$GITHUB_WORKSPACE/.github/scripts/patch_ios.py" "$J"
             if [ -s ../src/icon.b64 ]; then
               mkdir -p assets/branding && base64 -d -i ../src/icon.b64 > assets/branding/icon.png
-              flutter pub add dev:flutter_launcher_icons
+              dart pub global activate flutter_launcher_icons >/dev/null 2>&1 || true
               printf 'flutter_launcher_icons:\n  android: false\n  ios: true\n  remove_alpha_ios: true\n  background_color_ios: "%s"\n  image_path: "assets/branding/icon.png"\n' "$SPLASH_COLOR" > flutter_launcher_icons.yaml
-              dart run flutter_launcher_icons
+              dart pub global run flutter_launcher_icons || echo "::warning::launcher icon step failed"
             fi
             if [ -s ../src/splash.b64 ] || [ "$SPLASH_ON" = "true" ]; then
-              flutter pub add dev:flutter_native_splash
+              dart pub global activate flutter_native_splash >/dev/null 2>&1 || true
               HAS_IMG=0
               if [ -s ../src/splash.b64 ]; then mkdir -p assets/branding && base64 -d -i ../src/splash.b64 > assets/branding/splash.png; HAS_IMG=1; fi
               { echo "flutter_native_splash:"; echo "  color: \"$SPLASH_COLOR\""; echo "  android: false"; echo "  ios: true"; echo "  web: false"
                 [ $HAS_IMG = 1 ] && echo "  image: assets/branding/splash.png"; true; } > flutter_native_splash.yaml
-              dart run flutter_native_splash:create
+              dart pub global run flutter_native_splash:create || echo "::warning::splash step failed"
             fi
             flutter pub get
             if [ -n "$ASC_KEY_ID" ] && [ -n "$IOS_DIST_P12_B64" ] && [ -n "$APPLE_TEAM_ID" ]; then
