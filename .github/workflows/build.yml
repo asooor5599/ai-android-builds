@@ -77,6 +77,8 @@ jobs:
             G=android/app/build.gradle.kts
             grep -q 'applicationId = "com.aibuilder.app"' "$G" || { echo "applicationId line not found"; exit 1; }
             sed -i "s|applicationId = \"com.aibuilder.app\"|applicationId = \"$APP_ID\"|" "$G"
+            # skip release lint-vital (crashes on some plugins, e.g. webview_flutter_android, with newer AGP)
+            printf '\nsubprojects {\n    tasks.matching { it.name.startsWith("lintVital") }.configureEach { enabled = false }\n}\n' >> android/build.gradle.kts
 
             # fixed release signing key (stored in repo secrets)
             if [ -n "$KEYSTORE_B64" ]; then
