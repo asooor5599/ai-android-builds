@@ -1,0 +1,5 @@
+http
+shared_preferences
+url_launcher
+intl
+webview_flutter

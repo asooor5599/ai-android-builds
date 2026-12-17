@@ -1,0 +1,22 @@
+{
+  "appName": "مركز تحكم الهدف",
+  "appId": "com.aibuilder.app_d5ef85",
+  "summary": "تطبيق مركز تحكم احترافي لمتجر الهدف لمراقبة وإدارة أتمتة n8n وفتح لوحات التحكم داخل التطبيق وتسجيل الدخول التلقائي بأمان.",
+  "version": 3,
+  "history": "• الإصدار 2: تحديث الهوية فقط (الاسم / الأيقونة / السبلاش) بدون تغيير في الكود\n• الإصدار 3: Make these changes, keep everything else exactly as it is:\n\n1) FIX the Home tab (الرئيسية) opening empty/blank. Cause: lib/screens/dashboard_tab.dart uses DateFormat('EEEE, d MMMM yyyy', 'ar') but the Arabic locale data is never initialized, so build() throws. Fix: in lib/main.dart call `await initializeDateFormatting('ar');` (import 'package:intl/date_symbol_data_local.dart') before runApp (make ",
+  "discussion": "",
+  "telemetry": true,
+  "updateCheck": true,
+  "forceUpdate": false,
+  "web": true,
+  "aab": false,
+  "ios": true,
+  "push": false,
+  "engine": "flutter",
+  "orientation": "portrait",
+  "pingUrl": "https://n8-yso.site/webhook/android-builder-ping",
+  "splash": true,
+  "splashColor": "#1F6B4F",
+  "hasIcon": true,
+  "description": "App name: مركز تحكم الهدف (HDF Control Center). A professional, polished Arabic (RTL) control-center app for the owner of «متجر الهدف» to monitor and control all his n8n automations and open all his web control panels from the phone. Material 3, elegant, fast, smooth animations, light + dark theme (follow system, switchable in settings). Brand colors: primary deep green #1F6B4F, secondary gold #B08A3E, dark surfaces #12231C. Arabic UI everywhere, Directionality RTL, locale ar. Use only these packages: http, shared_preferences, url_launcher (plus flutter/material, dart:convert, dart:async). It must also compile for Flutter WEB (no dart:io).\n\nBACKEND API (single endpoint):\nPOST {server}/webhook/control-app-api\nheaders: Content-Type: application/json, x-builder-key: <daily password>\nbody JSON: {\"action\": \"...\", ...}\nDefault server = https://n8-yso.site (editable in settings). Timeout 30s. If HTTP 401 or body has \"error\":\"كلمة المرور غير صحيحة\" → clear the saved password and go back to the login screen with the message «كلمة المرور انتهت أو غير صحيحة — كلمة المرور تتغير يومياً». Any other {\"error\": \"...\"} → show it in a SnackBar. Network errors → friendly retry card.\n\nActions and responses:\n1) {\"action\":\"panels\"} → {\"panels\":[{\"cat\":\"القرآن\",\"title\":\"...\",\"url\":\"https://...\",\"icon\":\"menu_book\",\"desc\":\"...\"}], \"server\":\"...\"}\n   icon is a Material icon name; map these names to Icons: menu_book, movie, upload, auto_stories, photo_camera, send, music_note, smart_display, child_care,"
+}
