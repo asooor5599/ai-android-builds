@@ -72,6 +72,19 @@ if "pod 'FirebaseMessaging'" not in pf:
         sys.exit(3)
 open('ios/Podfile', 'w', encoding='utf-8').write(pf)
 
+# Make sure Runner picks up the CocoaPods settings (PODS_ROOT etc.), otherwise Xcode can't find the Pods file lists.
+for cfg, low in (('Debug', 'debug'), ('Release', 'release'), ('Profile', 'profile')):
+    xc = 'ios/Flutter/%s.xcconfig' % cfg
+    inc = '#include? "Pods/Target Support Files/Pods-Runner/Pods-Runner.%s.xcconfig"' % low
+    try:
+        t = open(xc, encoding='utf-8').read()
+    except FileNotFoundError:
+        if cfg == 'Profile':
+            continue
+        t = '#include "Generated.xcconfig"\n'
+    if 'Pods-Runner.%s.xcconfig' % low not in t:
+        open(xc, 'w', encoding='utf-8').write(inc + '\n' + t)
+
 ad = 'ios/Runner/AppDelegate.swift'
 s = open(ad, encoding='utf-8').read()
 if 'AibPush' not in s:
