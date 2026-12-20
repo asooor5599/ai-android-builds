@@ -239,6 +239,8 @@ jobs:
             + (if (.discussion // "") != "" then "\n\nملخص النقاش:\n" + .discussion else "" end)
             + "\n\n<!--aib " + ({appId: (.appId // ""), version: ((.version // 1) | tonumber), force: (.forceUpdate == true), updates: (.updateCheck != false), telemetry: (.telemetry != false), push: (.push == true), web: $web} | tojson) + "-->"' --arg web "$(cat web_url 2>/dev/null || true)" src/app.json > notes.md
           cp build_app/build/app/outputs/flutter-apk/app-release.apk "app-${TAG}.apk"
+          # builder metadata inside the source zip, so «📦 رفع سورس» can restore name/package/version/history later
+          jq 'del(.pingUrl)' src/app.json > build_app/ai_builder.json 2>/dev/null || true
           (cd build_app && zip -qr "../source-${TAG}.zip" . -x 'build/*' 'android/app/upload-keystore.jks' '.dart_tool/*' '.idea/*' 'android/.gradle/*' 'android/app/build/*' '*.iml' '.flutter-plugins*')
           FILES=("app-${TAG}.apk" "source-${TAG}.zip")
           if [ -f app-release.aab ]; then cp app-release.aab "app-${TAG}.aab"; FILES+=("app-${TAG}.aab"); fi
