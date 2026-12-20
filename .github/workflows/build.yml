@@ -288,6 +288,7 @@ jobs:
           IOS_DIST_CERT_ID: ${{ secrets.IOS_DIST_CERT_ID }}
           IOS_DIST_P12_B64: ${{ secrets.IOS_DIST_P12_B64 }}
           IOS_DIST_P12_PASSWORD: ${{ secrets.IOS_DIST_P12_PASSWORD }}
+          FIREBASE_SA_JSON: ${{ secrets.FIREBASE_SA_JSON }}
         run: |
           set -o pipefail
           {
@@ -309,6 +310,17 @@ jobs:
             fi
             python3 "$GITHUB_WORKSPACE/.github/scripts/fonts_assets.py" "$GITHUB_WORKSPACE/src"
             python3 "$GITHUB_WORKSPACE/.github/scripts/patch_ios.py" "$J"
+            # iPhone server push notifications (Firebase Cloud Messaging) when requested and Firebase is set up
+            if [ "$(jq -r 'if .push == true then "true" else "false" end' "$J")" = true ] && [ -n "$FIREBASE_SA_JSON" ]; then
+              pip3 install --quiet pyjwt cryptography requests 2>/dev/null || pip3 install --quiet --break-system-packages pyjwt cryptography requests 2>/dev/null || true
+              flutter build ios --config-only --no-codesign > /dev/null 2>&1 || true
+              if [ -n "$ASC_KEY_ID" ] && [ -n "$IOS_DIST_P12_B64" ] && [ -n "$APPLE_TEAM_ID" ]; then export IOS_SIGNED=1; fi
+              if python3 "$GITHUB_WORKSPACE/.github/scripts/fcm_config_ios.py" "$J"; then
+                python3 "$GITHUB_WORKSPACE/.github/scripts/patch_push_ios.py" "$J" || echo "iPhone push skipped"
+              else
+                echo "iPhone push skipped (Firebase)"
+              fi
+            fi
             if [ -s ../src/icon.b64 ]; then
               mkdir -p assets/branding && base64 -d -i ../src/icon.b64 > assets/branding/icon.png
               dart pub global activate flutter_launcher_icons >/dev/null 2>&1 || true
