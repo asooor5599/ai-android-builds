@@ -1,0 +1,468 @@
+name: build-apk
+
+on:
+  push:
+    branches: ['app/**', '!app/g-*']
+
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Create project and build APK
+        shell: bash
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          FIREBASE_SA_JSON: ${{ secrets.FIREBASE_SA_JSON }}
+        run: |
+          set -o pipefail
+          {
+            set -e
+            J=$GITHUB_WORKSPACE/src/app.json
+            NAME=$(jq -r '.appName // "My App"' "$J")
+            APP_ID=$(jq -r '.appId // "com.aibuilder.app"' "$J")
+            VERSION=$(jq -r '(.version // 1) | tonumber' "$J")
+            SPLASH_COLOR=$(jq -r '.splashColor // "#FFFFFF"' "$J")
+            SPLASH_ON=$(jq -r '.splash // false' "$J")
+            echo "App: $NAME | id: $APP_ID | version: $VERSION"
+            flutter --version
+            flutter create --org com.aibuilder --project-name app --platforms android,web build_app
+            rm -rf build_app/lib
+            cp -r src/lib build_app/lib
+            cd build_app
+            # SDK packages (not on pub.dev) used by the generated code
+            if grep -rqs "package:flutter_localizations/" lib; then flutter pub add flutter_localizations --sdk=flutter; fi
+            if [ -s ../src/deps.txt ]; then
+              while IFS= read -r d || [ -n "$d" ]; do
+                d=$(echo "$d" | tr -d '\r' | xargs)
+                # pin plugins to the API generation the AI writes reliably
+                case "$d" in flutter_local_notifications) d="flutter_local_notifications:^19.5.0";; connectivity_plus|connectivity_plus:*) d="connectivity_plus:^6.1.5";; esac
+                [ -n "$d" ] && flutter pub add "$d"
+              done < ../src/deps.txt
+            fi
+
+            # app name + permissions
+            M=android/app/src/main/AndroidManifest.xml
+            SAFE_NAME=$(printf '%s' "$NAME" | sed 's/[&|"<>\\]/ /g')
+            sed -i "s|android:label=\"app\"|android:label=\"$SAFE_NAME\"|" "$M"
+            if [ -s ../src/permissions.txt ]; then
+              while IFS= read -r p || [ -n "$p" ]; do
+                p=$(echo "$p" | tr -d '\r' | xargs)
+                [ -n "$p" ] && sed -i "s|<application|<uses-permission android:name=\"$p\"/>\n    <application|" "$M"
+              done < ../src/permissions.txt
+            fi
+
+            # unique application id: same id across versions => new versions install as updates
+            G=android/app/build.gradle.kts
+            grep -q 'applicationId = "com.aibuilder.app"' "$G" || { echo "applicationId line not found"; exit 1; }
+            sed -i "s|applicationId = \"com.aibuilder.app\"|applicationId = \"$APP_ID\"|" "$G"
+            # skip release lint-vital (crashes on some plugins, e.g. webview_flutter_android, with newer AGP)
+            printf '\nsubprojects {\n    tasks.matching { it.name.startsWith("lintVital") }.configureEach { enabled = false }\n}\n' >> android/build.gradle.kts
+
+            # fixed release signing key (stored in repo secrets)
+            if [ -n "$KEYSTORE_B64" ]; then
+              echo "$KEYSTORE_B64" | base64 -d > android/app/upload-keystore.jks
+              python3 "$GITHUB_WORKSPACE/.github/scripts/patch_signing.py"
+            else
+              echo "WARNING: KEYSTORE_B64 secret missing - using debug key"
+            fi
+
+            # usage stats + in-app update notice (native, independent from the generated Dart code)
+            TELEMETRY=$(jq -r 'if .telemetry == false then "false" else "true" end' "$J")
+            UPDATES=$(jq -r 'if .updateCheck == false then "false" else "true" end' "$J")
+            PING_URL=$(jq -r '.pingUrl // ""' "$J")
+            if [[ "$PING_URL" =~ ^https://[A-Za-z0-9._/-]+$ ]] && { [ "$TELEMETRY" = true ] || [ "$UPDATES" = true ]; }; then
+              MA=$(find android/app/src/main -name MainActivity.kt | head -1)
+              [ -n "$MA" ] || { echo "MainActivity.kt not found"; exit 1; }
+              cp "$GITHUB_WORKSPACE/.github/scripts/MainActivity.kt.tpl" "$MA"
+              sed -e "s|__ENDPOINT__|$PING_URL|" -e "s|__APP_ID__|$APP_ID|" -e "s|__TELEMETRY__|$TELEMETRY|" -e "s|__UPDATES__|$UPDATES|" \
+                "$GITHUB_WORKSPACE/.github/scripts/AibAgent.kt.tpl" > "$(dirname "$MA")/AibAgent.kt"
+              echo "Agent added: telemetry=$TELEMETRY updates=$UPDATES"
+            fi
+
+            # native setup for plugins that need it (local notifications, media controls)
+            # Arabic fonts referenced in the code + files uploaded from the page
+            python3 "$GITHUB_WORKSPACE/.github/scripts/fonts_assets.py" "$GITHUB_WORKSPACE/src"
+            python3 "$GITHUB_WORKSPACE/.github/scripts/patch_native.py"
+
+            # server push notifications (Firebase Cloud Messaging) when requested and Firebase is set up
+            if [ "$(jq -r 'if .push == true then "true" else "false" end' "$J")" = true ]; then
+              pip3 install --quiet pyjwt cryptography requests 2>/dev/null || pip3 install --quiet --break-system-packages pyjwt cryptography requests
+              if python3 "$GITHUB_WORKSPACE/.github/scripts/fcm_config.py" "$J"; then
+                python3 "$GITHUB_WORKSPACE/.github/scripts/patch_push.py" "$J"
+              else
+                echo "Firebase push skipped"
+              fi
+            fi
+
+            # optional launcher icon
+            if [ -s ../src/icon.b64 ]; then
+              mkdir -p assets/branding
+              base64 -d ../src/icon.b64 > assets/branding/icon.png
+              # global tool: avoids version conflicts with the app's own dependencies
+              dart pub global activate flutter_launcher_icons >/dev/null 2>&1 || true
+              printf 'flutter_launcher_icons:\n  android: true\n  ios: false\n  image_path: "assets/branding/icon.png"\n  min_sdk_android: 21\n  web:\n    generate: true\n    image_path: "assets/branding/icon.png"\n    background_color: "%s"\n    theme_color: "%s"\n' "$SPLASH_COLOR" "$SPLASH_COLOR" > flutter_launcher_icons.yaml
+              dart pub global run flutter_launcher_icons || echo "::warning::launcher icon step failed — default icon used"
+            fi
+
+            # optional splash screen (image and/or background color)
+            if [ -s ../src/splash.b64 ] || [ "$SPLASH_ON" = "true" ]; then
+              dart pub global activate flutter_native_splash >/dev/null 2>&1 || true
+              HAS_IMG=0
+              if [ -s ../src/splash.b64 ]; then
+                mkdir -p assets/branding
+                base64 -d ../src/splash.b64 > assets/branding/splash.png
+                HAS_IMG=1
+              fi
+              {
+                echo "flutter_native_splash:"
+                echo "  color: \"$SPLASH_COLOR\""
+                echo "  android: true"
+                echo "  ios: false"
+                echo "  web: true"
+                [ $HAS_IMG = 1 ] && echo "  image: assets/branding/splash.png"
+                echo "  android_12:"
+                echo "    color: \"$SPLASH_COLOR\""
+                [ $HAS_IMG = 1 ] && echo "    image: assets/branding/splash.png"
+                true
+              } > flutter_native_splash.yaml
+              dart pub global run flutter_native_splash:create || echo "::warning::splash step failed — default splash used"
+            fi
+
+            flutter pub get
+            # installed versions (for the auto-fix) + fast compile check before the long Gradle build
+            python3 "$GITHUB_WORKSPACE/.github/scripts/versions.py" "$GITHUB_WORKSPACE/src/deps.txt" || true
+            flutter analyze --no-fatal-infos --no-fatal-warnings lib || { echo "##[error]Dart analysis found errors"; exit 1; }
+            flutter build apk --release --target-platform android-arm64 --build-number=$VERSION --build-name=1.0.$VERSION
+          } 2>&1 | tee build.log
+
+      - name: Upload APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: build_app/build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 1
+
+      - name: Build AAB for Google Play
+        if: success()
+        continue-on-error: true
+        shell: bash
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -e
+          J=$GITHUB_WORKSPACE/src/app.json
+          [ "$(jq -r '.aab == true' "$J")" = true ] || { echo "AAB not requested"; exit 0; }
+          VERSION=$(jq -r '(.version // 1) | tonumber' "$J")
+          cd build_app
+          flutter build appbundle --release --build-number=$VERSION --build-name=1.0.$VERSION
+          cp build/app/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/app-release.aab"
+          ls -la "$GITHUB_WORKSPACE/app-release.aab"
+
+      - name: Build iPhone web version
+        if: success()
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -e
+          J=$GITHUB_WORKSPACE/src/app.json
+          [ "$(jq -r 'if .web == false then "false" else "true" end' "$J")" = true ] || { echo "web version disabled"; exit 0; }
+          APP_ID=$(jq -r '.appId // "com.aibuilder.app"' "$J")
+          TEL=$(jq -r 'if .telemetry == false then "false" else "true" end' "$J")
+          cd build_app
+          python3 "$GITHUB_WORKSPACE/.github/scripts/prepare_web.py" "$J" "$TEL"
+          flutter build web --release --base-href "/ai-apps-web/$APP_ID/" --no-web-resources-cdn \
+            || flutter build web --release --base-href "/ai-apps-web/$APP_ID/"
+          rm -rf "$GITHUB_WORKSPACE/web_out" && cp -r build/web "$GITHUB_WORKSPACE/web_out"
+          touch "$GITHUB_WORKSPACE/web_ok"
+
+      - name: Publish iPhone web version
+        if: success()
+        continue-on-error: true
+        shell: bash
+        env:
+          WEB_DEPLOY_TOKEN: ${{ secrets.WEB_DEPLOY_TOKEN }}
+        run: |
+          set -e
+          [ -f web_ok ] || { echo "no web build"; exit 0; }
+          [ -n "$WEB_DEPLOY_TOKEN" ] || { echo "WEB_DEPLOY_TOKEN missing"; exit 0; }
+          OWNER=${GITHUB_REPOSITORY%%/*}
+          APP_ID=$(jq -r '.appId // "com.aibuilder.app"' src/app.json)
+          VERSION=$(jq -r '(.version // 1) | tonumber' src/app.json)
+          git clone --depth 1 "https://x-access-token:${WEB_DEPLOY_TOKEN}@github.com/$OWNER/ai-apps-web.git" pages
+          rm -rf "pages/$APP_ID" && mkdir -p "pages/$APP_ID" && cp -r web_out/. "pages/$APP_ID/"
+          cd pages
+          git config user.name "AI App Builder"
+          git config user.email "ai-app-builder@users.noreply.github.com"
+          git add -A
+          git commit -qm "Publish $APP_ID v$VERSION" || true
+          for i in 1 2 3 4; do git push -q && break; sleep 3; git pull -q --rebase; done
+          echo "https://$OWNER.github.io/ai-apps-web/$APP_ID/" > "$GITHUB_WORKSPACE/web_url"
+          echo "published: $(cat "$GITHUB_WORKSPACE/web_url")"
+
+      - name: Save to my apps (release with APK + source)
+        if: success()
+        continue-on-error: true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          TAG="build-${GITHUB_REF_NAME#app/}"
+          NAME=$(jq -r '(.appName // "My App") + (if ((.version // 1) | tonumber) > 1 then " — الإصدار \(.version)" else "" end)' src/app.json)
+          jq -r '(.summary // "") + "\n\n---\n" + (.description // "")
+            + (if (.history // "") != "" then "\n\nسجل التعديلات:\n" + .history else "" end)
+            + (if (.discussion // "") != "" then "\n\nملخص النقاش:\n" + .discussion else "" end)
+            + "\n\n<!--aib " + ({appId: (.appId // ""), version: ((.version // 1) | tonumber), force: (.forceUpdate == true), updates: (.updateCheck != false), telemetry: (.telemetry != false), push: (.push == true), web: $web} | tojson) + "-->"' --arg web "$(cat web_url 2>/dev/null || true)" src/app.json > notes.md
+          cp build_app/build/app/outputs/flutter-apk/app-release.apk "app-${TAG}.apk"
+          # builder metadata inside the source zip, so «📦 رفع سورس» can restore name/package/version/history later
+          jq 'del(.pingUrl)' src/app.json > build_app/ai_builder.json 2>/dev/null || true
+          (cd build_app && zip -qr "../source-${TAG}.zip" . -x 'build/*' 'android/app/upload-keystore.jks' '.dart_tool/*' '.idea/*' 'android/.gradle/*' 'android/app/build/*' '*.iml' '.flutter-plugins*')
+          FILES=("app-${TAG}.apk" "source-${TAG}.zip")
+          if [ -f app-release.aab ]; then cp app-release.aab "app-${TAG}.aab"; FILES+=("app-${TAG}.aab"); fi
+          gh release create "$TAG" "${FILES[@]}" \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$NAME" --notes-file notes.md \
+          || gh release upload "$TAG" "${FILES[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          retention-days: 3
+
+  ios:
+    needs: build
+    if: success()
+    runs-on: macos-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: iPhone app requested?
+        id: req
+        shell: bash
+        run: echo "on=$(jq -r 'if .ios == true then "true" else "false" end' src/app.json)" >> "$GITHUB_OUTPUT"
+
+      - uses: subosito/flutter-action@v2
+        if: steps.req.outputs.on == 'true'
+        with:
+          channel: stable
+          cache: true
+
+      - name: Build iPhone app (IPA)
+        if: steps.req.outputs.on == 'true'
+        shell: bash
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          IOS_DIST_CERT_ID: ${{ secrets.IOS_DIST_CERT_ID }}
+          IOS_DIST_P12_B64: ${{ secrets.IOS_DIST_P12_B64 }}
+          IOS_DIST_P12_PASSWORD: ${{ secrets.IOS_DIST_P12_PASSWORD }}
+          FIREBASE_SA_JSON: ${{ secrets.FIREBASE_SA_JSON }}
+        run: |
+          set -o pipefail
+          {
+            set -e
+            J=$GITHUB_WORKSPACE/src/app.json
+            VERSION=$(jq -r '(.version // 1) | tonumber' "$J")
+            SPLASH_COLOR=$(jq -r '.splashColor // "#FFFFFF"' "$J")
+            SPLASH_ON=$(jq -r 'if .splash == true then "true" else "false" end' "$J")
+            flutter create --org com.aibuilder --project-name app --platforms ios build_app
+            rm -rf build_app/lib && cp -r src/lib build_app/lib
+            cd build_app
+            if grep -rqs "package:flutter_localizations/" lib; then flutter pub add flutter_localizations --sdk=flutter; fi
+            if [ -s ../src/deps.txt ]; then
+              while IFS= read -r d || [ -n "$d" ]; do
+                d=$(echo "$d" | tr -d '\r' | xargs)
+                case "$d" in flutter_local_notifications) d="flutter_local_notifications:^19.5.0";; connectivity_plus|connectivity_plus:*) d="connectivity_plus:^6.1.5";; esac
+                [ -n "$d" ] && flutter pub add "$d"
+              done < ../src/deps.txt
+            fi
+            python3 "$GITHUB_WORKSPACE/.github/scripts/fonts_assets.py" "$GITHUB_WORKSPACE/src"
+            python3 "$GITHUB_WORKSPACE/.github/scripts/patch_ios.py" "$J"
+            # iPhone server push notifications (Firebase Cloud Messaging) when requested and Firebase is set up
+            if [ "$(jq -r 'if .push == true then "true" else "false" end' "$J")" = true ] && [ -n "$FIREBASE_SA_JSON" ]; then
+              pip3 install --quiet pyjwt cryptography requests 2>/dev/null || pip3 install --quiet --break-system-packages pyjwt cryptography requests 2>/dev/null || true
+              flutter build ios --config-only --no-codesign > /dev/null 2>&1 || true
+              if [ -n "$ASC_KEY_ID" ] && [ -n "$IOS_DIST_P12_B64" ] && [ -n "$APPLE_TEAM_ID" ]; then export IOS_SIGNED=1; fi
+              if python3 "$GITHUB_WORKSPACE/.github/scripts/fcm_config_ios.py" "$J"; then
+                python3 "$GITHUB_WORKSPACE/.github/scripts/patch_push_ios.py" "$J" || echo "iPhone push skipped"
+              else
+                echo "iPhone push skipped (Firebase)"
+              fi
+            fi
+            if [ -s ../src/icon.b64 ]; then
+              mkdir -p assets/branding && base64 -d -i ../src/icon.b64 > assets/branding/icon.png
+              dart pub global activate flutter_launcher_icons >/dev/null 2>&1 || true
+              printf 'flutter_launcher_icons:\n  android: false\n  ios: true\n  remove_alpha_ios: true\n  background_color_ios: "%s"\n  image_path: "assets/branding/icon.png"\n' "$SPLASH_COLOR" > flutter_launcher_icons.yaml
+              dart pub global run flutter_launcher_icons || echo "::warning::launcher icon step failed"
+            fi
+            if [ -s ../src/splash.b64 ] || [ "$SPLASH_ON" = "true" ]; then
+              dart pub global activate flutter_native_splash >/dev/null 2>&1 || true
+              HAS_IMG=0
+              if [ -s ../src/splash.b64 ]; then mkdir -p assets/branding && base64 -d -i ../src/splash.b64 > assets/branding/splash.png; HAS_IMG=1; fi
+              { echo "flutter_native_splash:"; echo "  color: \"$SPLASH_COLOR\""; echo "  android: false"; echo "  ios: true"; echo "  web: false"
+                [ $HAS_IMG = 1 ] && echo "  image: assets/branding/splash.png"; true; } > flutter_native_splash.yaml
+              dart pub global run flutter_native_splash:create || echo "::warning::splash step failed"
+            fi
+            flutter pub get
+            if [ -n "$ASC_KEY_ID" ] && [ -n "$IOS_DIST_P12_B64" ] && [ -n "$APPLE_TEAM_ID" ]; then
+              # ---- signed build with the App Store Connect API key (everything automatic per app)
+              pip3 install --quiet --break-system-packages pyjwt cryptography requests 2>/dev/null || pip3 install --quiet pyjwt cryptography requests
+              BID=$(python3 -c "import json,re;print(re.sub(r'[^A-Za-z0-9.-]','-',json.load(open('$J'))['appId']))")
+              # push: sign with the bundle id that Firebase (APNs key) knows, e.g. <bid>.<TEAMID> created earlier by Sideloadly
+              export PUSH=0
+              if [ -f ios_fcm.json ]; then
+                export PUSH=1
+                FB=$(jq -r '.bundleID // ""' ios_fcm.json)
+                case "$FB" in "$BID".*) sed -i '' "s/PRODUCT_BUNDLE_IDENTIFIER = $BID;/PRODUCT_BUNDLE_IDENTIFIER = $FB;/" ios/Runner.xcodeproj/project.pbxproj; BID="$FB"; echo "signed bundle id: $BID";; esac
+              fi
+              KC="$RUNNER_TEMP/build.keychain"; KP=$(openssl rand -hex 12)
+              security create-keychain -p "$KP" "$KC"; security set-keychain-settings -lut 21600 "$KC"; security unlock-keychain -p "$KP" "$KC"
+              echo "$IOS_DIST_P12_B64" | base64 -d > "$RUNNER_TEMP/dist.p12"
+              security import "$RUNNER_TEMP/dist.p12" -P "$IOS_DIST_P12_PASSWORD" -A -t cert -f pkcs12 -k "$KC" > /dev/null
+              security set-key-partition-list -S apple-tool:,apple: -k "$KP" "$KC" > /dev/null
+              security list-keychain -d user -s "$KC" $(security list-keychains -d user | sed 's/"//g')
+              PDIR=~/Library/MobileDevice/Provisioning\ Profiles; mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
+              PNAME=$(python3 "$GITHUB_WORKSPACE/.github/scripts/asc.py" profile "$BID" "$(jq -r '.appName' "$J")" adhoc "$RUNNER_TEMP/adhoc.mobileprovision" | tail -1)
+              UUID=$(security cms -D -i "$RUNNER_TEMP/adhoc.mobileprovision" | plutil -extract UUID raw -)
+              cp "$RUNNER_TEMP/adhoc.mobileprovision" ~/Library/MobileDevice/Provisioning\ Profiles/"$UUID".mobileprovision
+              # manual signing on the Runner target only (Pods stay unsigned)
+              python3 - "$BID" "$APPLE_TEAM_ID" "$PNAME" <<'PYX'
+          import re, sys
+          bid, team, pname = sys.argv[1:4]
+          p = 'ios/Runner.xcodeproj/project.pbxproj'
+          s = open(p).read()
+          s = s.replace('PRODUCT_BUNDLE_IDENTIFIER = %s;' % bid,
+              'PRODUCT_BUNDLE_IDENTIFIER = %s; CODE_SIGN_STYLE = Manual; DEVELOPMENT_TEAM = %s; PROVISIONING_PROFILE_SPECIFIER = "%s"; "CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Distribution";' % (bid, team, pname))
+          open(p, 'w').write(s)
+          PYX
+              opts() { cat > "$1" <<EOT
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>$2</string>
+            <key>teamID</key><string>$APPLE_TEAM_ID</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>signingCertificate</key><string>Apple Distribution</string>
+            <key>provisioningProfiles</key><dict><key>$BID</key><string>$3</string></dict>
+          </dict></plist>
+          EOT
+              }
+              opts ExportAdHoc.plist release-testing "$PNAME"
+              flutter build ipa --release --build-number=$VERSION --build-name=1.0.$VERSION --export-options-plist=ExportAdHoc.plist
+              cp build/ios/ipa/*.ipa "$GITHUB_WORKSPACE/app.ipa"
+              echo "adhoc" > "$GITHUB_WORKSPACE/ipa_kind"
+              echo "$BID" > "$GITHUB_WORKSPACE/ipa_bid"
+              # TestFlight: only when the app record exists in App Store Connect
+              if [ "$(python3 "$GITHUB_WORKSPACE/.github/scripts/asc.py" hasapp "$BID" | tail -1)" = "yes" ]; then
+                ( set -e
+                  ASN=$(python3 "$GITHUB_WORKSPACE/.github/scripts/asc.py" profile "$BID" "$(jq -r '.appName' "$J")" appstore "$RUNNER_TEMP/store.mobileprovision" | tail -1)
+                  U2=$(security cms -D -i "$RUNNER_TEMP/store.mobileprovision" | plutil -extract UUID raw -)
+                  cp "$RUNNER_TEMP/store.mobileprovision" ~/Library/MobileDevice/Provisioning\ Profiles/"$U2".mobileprovision
+                  opts ExportStore.plist app-store-connect "$ASN"
+                  xcodebuild -exportArchive -archivePath build/ios/archive/Runner.xcarchive -exportPath build/store -exportOptionsPlist ExportStore.plist
+                  mkdir -p ~/private_keys && printf '%s' "$ASC_KEY_P8" > ~/private_keys/AuthKey_${ASC_KEY_ID}.p8
+                  xcrun altool --upload-app -f build/store/*.ipa -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+                  echo "testflight" > "$GITHUB_WORKSPACE/ipa_testflight"
+                ) || echo "TestFlight upload skipped/failed (the ad-hoc IPA is still available)"
+              else
+                echo "No App Store Connect app for $BID — TestFlight upload skipped (create the app in App Store Connect to enable it)"
+              fi
+            else
+              # unsigned build: install with Sideloadly / AltStore (they sign it with your Apple ID)
+              flutter build ios --release --no-codesign --build-number=$VERSION --build-name=1.0.$VERSION
+              rm -rf Payload && mkdir Payload && cp -R build/ios/iphoneos/Runner.app Payload/
+              # push: embed aps-environment in an ad-hoc signature so Sideloadly keeps it when re-signing
+              if [ -f ios/Runner/Runner.entitlements ] && grep -q aps-environment ios/Runner/Runner.entitlements; then
+                for f in Payload/Runner.app/Frameworks/*; do [ -e "$f" ] && codesign --force --sign - --timestamp=none "$f" || true; done
+                codesign --force --sign - --timestamp=none --entitlements ios/Runner/Runner.entitlements Payload/Runner.app && echo "ios push entitlements embedded"
+                codesign -d --entitlements :- Payload/Runner.app 2>/dev/null | grep -A1 aps-environment || true
+              fi
+              zip -qry "$GITHUB_WORKSPACE/app.ipa" Payload
+              echo "unsigned" > "$GITHUB_WORKSPACE/ipa_kind"
+            fi
+            ls -la "$GITHUB_WORKSPACE/app.ipa"
+          } 2>&1 | tee "$GITHUB_WORKSPACE/ios.log"
+
+      - name: Attach IPA to my apps
+        if: steps.req.outputs.on == 'true' && success()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WEB_DEPLOY_TOKEN: ${{ secrets.WEB_DEPLOY_TOKEN }}
+        run: |
+          TAG="build-${GITHUB_REF_NAME#app/}"
+          KIND=$(cat ipa_kind 2>/dev/null || echo unsigned)
+          F="app-${TAG}-ios-${KIND}.ipa"
+          cp app.ipa "$F"
+          if [ "$KIND" = "adhoc" ] && [ -n "$WEB_DEPLOY_TOKEN" ]; then
+            # over-the-air install page (registered iPhones only): itms-services manifest on GitHub Pages
+            OWNER=${GITHUB_REPOSITORY%%/*}
+            APP_ID=$(jq -r '.appId' src/app.json); BID=$(cat ipa_bid); VER=$(jq -r '(.version // 1) | tonumber' src/app.json)
+            NAME=$(jq -r '.appName // "App"' src/app.json)
+            BASE="https://$OWNER.github.io/ai-apps-web/ipa/$APP_ID"
+            git clone --depth 1 "https://x-access-token:${WEB_DEPLOY_TOKEN}@github.com/$OWNER/ai-apps-web.git" pages
+            mkdir -p "pages/ipa/$APP_ID" && cp app.ipa "pages/ipa/$APP_ID/app.ipa"
+            python3 - "$BASE" "$BID" "$VER" "$NAME" "pages/ipa/$APP_ID" <<'PYX'
+          import html, plistlib, sys
+          base, bid, ver, name, d = sys.argv[1:6]
+          plistlib.dump({'items': [{'assets': [{'kind': 'software-package', 'url': base + '/app.ipa'}],
+              'metadata': {'bundle-identifier': bid, 'bundle-version': '1.0.' + ver, 'kind': 'software', 'title': name}}]},
+              open(d + '/manifest.plist', 'wb'))
+          n = html.escape(name)
+          open(d + '/index.html', 'w', encoding='utf-8').write('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + n + '</title>'
+              '<body style="font-family:system-ui;background:#0b1220;color:#e5edf8;text-align:center;padding:40px 16px">'
+              '<h2>' + n + '</h2><p>الإصدار 1.0.' + ver + '</p>'
+              '<p><a style="display:inline-block;background:#10b981;color:#04130d;padding:14px 26px;border-radius:14px;font-weight:800;text-decoration:none" '
+              'href="itms-services://?action=download-manifest&url=' + base + '/manifest.plist">📲 تثبيت على الآيفون</a></p>'
+              '<p style="color:#8ea0bd;font-size:13px">افتح الصفحة من Safari على آيفون مسجّل. بعد التثبيت: الإعدادات ← عام ← VPN وإدارة الأجهزة إن طلب التوثيق.</p></body></html>')
+          PYX
+            cd pages && git config user.name "AI App Builder" && git config user.email "ai-app-builder@users.noreply.github.com"
+            git add -A && git commit -qm "IPA $APP_ID v$VER" || true
+            for i in 1 2 3 4; do git push -q && break; sleep 3; git pull -q --rebase; done
+            cd ..
+          fi
+          [ -f ipa_testflight ] && F2="app-${TAG}-ios-testflight.txt" && echo "uploaded to TestFlight" > "$F2" && gh release upload "$TAG" "$F2" --repo "$GITHUB_REPOSITORY" --clobber || true
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            gh release upload "$TAG" "$F" --repo "$GITHUB_REPOSITORY" --clobber && break
+            sleep 20
+          done
+
+      - name: Upload iOS log
+        if: always() && steps.req.outputs.on == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-log
+          path: ios.log
+          retention-days: 3
