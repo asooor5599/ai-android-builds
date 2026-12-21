@@ -1,0 +1,45 @@
+{
+ "id": "bmxwq8jwkn59",
+ "type": "planner",
+ "lang": "en",
+ "trim": "8.5x11",
+ "paper": "white",
+ "bleed": false,
+ "ink": "black",
+ "pages": 60,
+ "style": "lined",
+ "lineGap": 0.32,
+ "plannerKind": "weekly",
+ "singleSided": true,
+ "imageSource": "auto",
+ "title": "The Focused CEO Weekly Planner",
+ "subtitle": "Undated Business Organizer for Strategic Goal Setting, Habit Tracking, and Task Management for Entrepreneurs and Solopreneurs",
+ "title_ar": "مخطط القائد التنفيذي الأسبوعي",
+ "author": "Hadaf Press",
+ "description": "<p>Elevate your business strategy and master your workflow with <b>The Focused CEO Weekly Planner</b>. Designed specifically for ambitious entrepreneurs and small business owners, this undated organizer provides the structure you need to turn big visions into actionable daily steps.</p><p>Running a business requires wearing many hats. This 60-page planner helps you stay centered by focusing on your high-impact tasks. Whether you are scaling a startup or managing a freelance career, you will find dedicated space to track your progress and maintain momentum.</p><ul><li><b>Strategic Weekly Overviews:</b> Map out your priorities and main objectives before the week begins.</li><li><b>Habit Tracking:</b> Build the routines that sustain long-term business growth.</li><li><b>Financial & Goal Alignment:</b> Keep your revenue targets and core values at the forefront of your planning.</li><li><b>Undated Flexibility:</b> Start any time of the year without wasting a single page.</li></ul><p>Crafted by <i>Hadaf Press</i>, this planner combines a minimalist aesthetic with high-functionality. It is more than just a calendar; it is your silent partner in success. Perfect for desk use or carrying to meetings, it ensures that your business goals never fall through the cracks.</p>",
+ "backText": "Success in business is built one week at a time. The Focused CEO Weekly Planner is your essential tool for clarity and consistency. Inside, you will find structured layouts designed to help you prioritize high-value tasks, track vital business habits, and reflect on your wins. Take control of your schedule, eliminate distractions, and lead your small business with purpose. Your journey to peak productivity starts here.",
+ "keywords": [
+  "startup leadership logbook",
+  "productivity journal for founders",
+  "professional growth agenda",
+  "executive action list notebook",
+  "freelance project tracker",
+  "daily objective diary",
+  "side hustle efficiency tool"
+ ],
+ "categories": [
+  "Business & Money > Management & Leadership > Planning & Forecasting",
+  "Business & Money > Small Business & Entrepreneurship > New Business Enterprises",
+  "Self-Help > Personal Time Management"
+ ],
+ "ageRange": "",
+ "theme": {
+  "primary": "#1A2238",
+  "secondary": "#C19A6B"
+ },
+ "cover": {
+  "prompt": "A sophisticated flat-lay composition on a dark walnut wooden desk. The scene includes a minimalist navy blue notebook, a premium metallic gold fountain pen, a pair of modern eyeglasses, and a single green succulent in a small ceramic pot. Soft, directional sunlight from a window creates elegant shadows and highlights the textures of the wood and leather. The atmosphere is professional, organized, and high-end."
+ },
+ "character": "",
+ "seed": "bmxwq8jwkn59"
+}
