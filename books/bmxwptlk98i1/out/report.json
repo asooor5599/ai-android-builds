@@ -1,0 +1,109 @@
+{
+ "ok": true,
+ "id": "bmxwptlk98i1",
+ "type": "guide",
+ "lang": "ar",
+ "title": "دليل مبيعات واتساب للمتاجر",
+ "pages": 24,
+ "trim": "6x9",
+ "trimIn": [
+  6,
+  9
+ ],
+ "bleed": false,
+ "paper": "white",
+ "ink": "black",
+ "spineIn": 0.054,
+ "coverIn": [
+  12.304,
+  9.25
+ ],
+ "interiorIn": [
+  6.0,
+  9.0
+ ],
+ "coverPx": [
+  3691,
+  2775
+ ],
+ "printCostUSD": 2.3,
+ "minPriceUSD": 3.84,
+ "suggestedPriceUSD": 14.99,
+ "royaltyUSD": 6.69,
+ "images": {
+  "gemini": 0,
+  "free": 4,
+  "failed": 0,
+  "cached": 0
+ },
+ "checks": [
+  {
+   "ok": true,
+   "msg": "عدد الصفحات 24 (الحد الأدنى 24)"
+  },
+  {
+   "ok": true,
+   "msg": "عدد الصفحات ضمن الحد الأعلى 828"
+  },
+  {
+   "ok": true,
+   "msg": "عدد الصفحات زوجي"
+  },
+  {
+   "ok": true,
+   "msg": "مقاس صفحات الداخل 6.000 × 9.000 إنش (بدون نزيف)"
+  },
+  {
+   "ok": true,
+   "msg": "مقاس الغلاف 12.304 × 9.250 إنش وعرض الكعب 0.054 إنش"
+  },
+  {
+   "ok": true,
+   "msg": "الخطوط مضمّنة داخل ملف PDF"
+  },
+  {
+   "ok": true,
+   "msg": "كل الصور اتولدت"
+  },
+  {
+   "ok": true,
+   "msg": "بدون نص على الكعب (KDP تسمح بنص الكعب من 80 صفحة)"
+  }
+ ],
+ "warnings": [
+  "KDP ما تقبل الكتب الورقية باللغة العربية حالياً — ارفع النسخة الإلكترونية (DOCX أو EPUB). ملفات PDF للطباعة خارج KDP.",
+  "الصور من المصدر المجاني (FLUX) ومكبّرة لـ 300 DPI — راجع الجودة قبل النشر.",
+  "المحتوى/الصور مولّدة بالذكاء الاصطناعي — لازم تختار \"AI-generated\" في سؤال المحتوى عند الرفع على KDP."
+ ],
+ "files": {
+  "cover.pdf": 292046,
+  "ebook.docx": 1165671,
+  "ebook.epub": 1459122,
+  "ebook_cover.jpg": 310994,
+  "interior.pdf": 575105,
+  "preview-01.jpg": 6789,
+  "preview-02.jpg": 3280,
+  "preview-03.jpg": 5429,
+  "preview-04.jpg": 17075,
+  "preview-05.jpg": 18117,
+  "preview-06.jpg": 21829,
+  "preview-07.jpg": 18314,
+  "preview-08.jpg": 15873,
+  "preview-cover.jpg": 51852
+ },
+ "previews": [
+  "preview-01.jpg",
+  "preview-02.jpg",
+  "preview-03.jpg",
+  "preview-04.jpg",
+  "preview-05.jpg",
+  "preview-06.jpg",
+  "preview-07.jpg",
+  "preview-08.jpg"
+ ],
+ "ebook": [
+  "ebook.epub",
+  "ebook.docx"
+ ],
+ "builtAt": "2026-12-21T03:35:30Z"
+}
