@@ -1,0 +1,106 @@
+{
+ "ok": true,
+ "id": "bmxwptm6czxt",
+ "type": "journal",
+ "lang": "en",
+ "title": "The Five-Minute Calm",
+ "pages": 60,
+ "trim": "6x9",
+ "trimIn": [
+  6,
+  9
+ ],
+ "bleed": false,
+ "paper": "white",
+ "ink": "black",
+ "spineIn": 0.1351,
+ "coverIn": [
+  12.3851,
+  9.25
+ ],
+ "interiorIn": [
+  6.0,
+  9.0
+ ],
+ "coverPx": [
+  3716,
+  2775
+ ],
+ "printCostUSD": 2.3,
+ "minPriceUSD": 3.84,
+ "suggestedPriceUSD": 8.99,
+ "royaltyUSD": 2.2,
+ "images": {
+  "gemini": 0,
+  "free": 1,
+  "failed": 0,
+  "cached": 0
+ },
+ "checks": [
+  {
+   "ok": true,
+   "msg": "عدد الصفحات 60 (الحد الأدنى 24)"
+  },
+  {
+   "ok": true,
+   "msg": "عدد الصفحات ضمن الحد الأعلى 828"
+  },
+  {
+   "ok": true,
+   "msg": "عدد الصفحات زوجي"
+  },
+  {
+   "ok": true,
+   "msg": "مقاس صفحات الداخل 6.000 × 9.000 إنش (بدون نزيف)"
+  },
+  {
+   "ok": true,
+   "msg": "مقاس الغلاف 12.385 × 9.250 إنش وعرض الكعب 0.135 إنش"
+  },
+  {
+   "ok": true,
+   "msg": "الخطوط مضمّنة داخل ملف PDF"
+  },
+  {
+   "ok": true,
+   "msg": "كل الصور اتولدت"
+  },
+  {
+   "ok": true,
+   "msg": "بدون نص على الكعب (KDP تسمح بنص الكعب من 80 صفحة)"
+  }
+ ],
+ "warnings": [
+  "الصور من المصدر المجاني (FLUX) ومكبّرة لـ 300 DPI — راجع الجودة قبل النشر.",
+  "المحتوى/الصور مولّدة بالذكاء الاصطناعي — لازم تختار \"AI-generated\" في سؤال المحتوى عند الرفع على KDP."
+ ],
+ "files": {
+  "cover.pdf": 440547,
+  "ebook.epub": 431938,
+  "ebook_cover.jpg": 428407,
+  "interior.pdf": 60520,
+  "preview-01.jpg": 6712,
+  "preview-02.jpg": 3581,
+  "preview-03.jpg": 4586,
+  "preview-04.jpg": 11529,
+  "preview-05.jpg": 11335,
+  "preview-06.jpg": 11431,
+  "preview-07.jpg": 11437,
+  "preview-08.jpg": 11568,
+  "preview-cover.jpg": 72797
+ },
+ "previews": [
+  "preview-01.jpg",
+  "preview-02.jpg",
+  "preview-03.jpg",
+  "preview-04.jpg",
+  "preview-05.jpg",
+  "preview-06.jpg",
+  "preview-07.jpg",
+  "preview-08.jpg"
+ ],
+ "ebook": [
+  "ebook.epub"
+ ],
+ "builtAt": "2026-12-21T03:29:49Z"
+}
