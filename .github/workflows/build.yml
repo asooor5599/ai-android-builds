@@ -340,6 +340,13 @@ jobs:
               # ---- signed build with the App Store Connect API key (everything automatic per app)
               pip3 install --quiet --break-system-packages pyjwt cryptography requests 2>/dev/null || pip3 install --quiet pyjwt cryptography requests
               BID=$(python3 -c "import json,re;print(re.sub(r'[^A-Za-z0-9.-]','-',json.load(open('$J'))['appId']))")
+              # push: sign with the bundle id that Firebase (APNs key) knows, e.g. <bid>.<TEAMID> created earlier by Sideloadly
+              export PUSH=0
+              if [ -f ios_fcm.json ]; then
+                export PUSH=1
+                FB=$(jq -r '.bundleID // ""' ios_fcm.json)
+                case "$FB" in "$BID".*) sed -i '' "s/PRODUCT_BUNDLE_IDENTIFIER = $BID;/PRODUCT_BUNDLE_IDENTIFIER = $FB;/" ios/Runner.xcodeproj/project.pbxproj; BID="$FB"; echo "signed bundle id: $BID";; esac
+              fi
               KC="$RUNNER_TEMP/build.keychain"; KP=$(openssl rand -hex 12)
               security create-keychain -p "$KP" "$KC"; security set-keychain-settings -lut 21600 "$KC"; security unlock-keychain -p "$KP" "$KC"
               echo "$IOS_DIST_P12_B64" | base64 -d > "$RUNNER_TEMP/dist.p12"
