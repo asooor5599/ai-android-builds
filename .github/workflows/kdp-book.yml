@@ -1,0 +1,82 @@
+name: KDP Book
+run-name: "KDP book ${{ inputs.id }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      id:
+        description: "Book id (folder books/<id>)"
+        required: true
+      token:
+        description: "Per-book callback token"
+        required: true
+      cb:
+        description: "Progress/done callback URL"
+        required: false
+        default: ""
+      img:
+        description: "Gemini image endpoint (n8n)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kdp-${{ inputs.id }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      BOOK_ID: ${{ inputs.id }}
+      KDP_TOKEN: ${{ inputs.token }}
+      KDP_CB_URL: ${{ inputs.cb }}
+      KDP_IMG_URL: ${{ inputs.img }}
+    steps:
+      - name: Mask token
+        run: echo "::add-mask::$KDP_TOKEN"
+
+      - name: Check id
+        run: |
+          echo "$BOOK_ID" | grep -Eq '^[A-Za-z0-9_-]{4,40}$' || { echo "bad id"; exit 1; }
+
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            .github/kdp
+            books/${{ inputs.id }}
+          fetch-depth: 1
+
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq pandoc poppler-utils libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 > /dev/null
+          pip3 install --quiet weasyprint pypdf pillow python-docx markdown
+
+      - name: Build book
+        run: python3 .github/kdp/build_book.py "books/$BOOK_ID"
+
+      - name: Save files
+        if: always()
+        run: |
+          git config user.name "kdp-builder"
+          git config user.email "kdp-builder@users.noreply.github.com"
+          git add -A "books/$BOOK_ID" || true
+          git commit -q -m "KDP book $BOOK_ID" || { echo "nothing to commit"; exit 0; }
+          for i in 1 2 3 4 5; do
+            git pull -q --rebase origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep $((i * 5))
+          done
+          exit 1
+
+      - name: Report back
+        if: always()
+        run: |
+          [ -n "$KDP_CB_URL" ] || exit 0
+          OK=false; [ "${{ job.status }}" = "success" ] && OK=true
+          SHA=$(git rev-parse HEAD)
+          curl -s -m 30 -X POST "$KDP_CB_URL" -H "Content-Type: application/json" \
+            -d "{\"id\":\"$BOOK_ID\",\"token\":\"$KDP_TOKEN\",\"event\":\"done\",\"ok\":$OK,\"sha\":\"$SHA\",\"run\":\"${{ github.run_id }}\"}" || true
