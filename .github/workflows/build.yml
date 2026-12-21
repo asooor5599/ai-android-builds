@@ -396,6 +396,12 @@ jobs:
               # unsigned build: install with Sideloadly / AltStore (they sign it with your Apple ID)
               flutter build ios --release --no-codesign --build-number=$VERSION --build-name=1.0.$VERSION
               rm -rf Payload && mkdir Payload && cp -R build/ios/iphoneos/Runner.app Payload/
+              # push: embed aps-environment in an ad-hoc signature so Sideloadly keeps it when re-signing
+              if [ -f ios/Runner/Runner.entitlements ] && grep -q aps-environment ios/Runner/Runner.entitlements; then
+                for f in Payload/Runner.app/Frameworks/*; do [ -e "$f" ] && codesign --force --sign - --timestamp=none "$f" || true; done
+                codesign --force --sign - --timestamp=none --entitlements ios/Runner/Runner.entitlements Payload/Runner.app && echo "ios push entitlements embedded"
+                codesign -d --entitlements :- Payload/Runner.app 2>/dev/null | grep -A1 aps-environment || true
+              fi
               zip -qry "$GITHUB_WORKSPACE/app.ipa" Payload
               echo "unsigned" > "$GITHUB_WORKSPACE/ipa_kind"
             fi
