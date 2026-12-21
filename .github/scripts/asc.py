@@ -137,6 +137,17 @@ def profile(bundle, name, kind, out):
     else:
         bid = call('POST', '/bundleIds', {'data': {'type': 'bundleIds', 'attributes': {
             'identifier': bundle, 'name': ('AIB ' + name)[:60].encode('ascii', 'ignore').decode() or 'AIB App', 'platform': 'IOS'}}})['data']['id']
+    if os.environ.get('PUSH') == '1':
+        try:
+            caps = call('GET', '/bundleIds/%s/bundleIdCapabilities' % bid)['data']
+            if not any(c['attributes'].get('capabilityType') == 'PUSH_NOTIFICATIONS' for c in caps):
+                call('POST', '/bundleIdCapabilities', {'data': {'type': 'bundleIdCapabilities', 'attributes': {'capabilityType': 'PUSH_NOTIFICATIONS'},
+                     'relationships': {'bundleId': {'data': {'type': 'bundleIds', 'id': bid}}}}})
+                print('push capability enabled', file=sys.stderr)
+        except SystemExit:
+            print('push capability: could not enable', file=sys.stderr)
+        except Exception as e:
+            print('push capability: %s' % e, file=sys.stderr)
     pname = 'AIB %s %s' % ('AdHoc' if kind == 'adhoc' else 'AppStore', bundle)
     for p in call('GET', '/profiles?filter[name]=%s&limit=20' % requests.utils.quote(pname))['data']:
         call('DELETE', '/profiles/' + p['id'])
