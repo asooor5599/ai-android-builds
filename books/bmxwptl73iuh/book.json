@@ -1,0 +1,72 @@
+{
+ "id": "bmxwptl73iuh",
+ "type": "coloring",
+ "lang": "en",
+ "trim": "8.5x11",
+ "paper": "white",
+ "bleed": false,
+ "ink": "black",
+ "pages": 120,
+ "style": "lined",
+ "lineGap": 0.32,
+ "plannerKind": "daily",
+ "singleSided": true,
+ "imageSource": "auto",
+ "title": "Cute Ocean Animals Coloring Book for Toddlers",
+ "subtitle": "Simple Sea Creature Illustrations for Kids Ages 2-5, Preschool Activity Book with Large Underwater Designs for Early Learning and Fun",
+ "title_ar": "كتاب تلوين حيوانات البحر اللطيفة للأطفال",
+ "author": "Hadaf Kids",
+ "description": "Dive into a world of underwater wonder with the Cute Ocean Animals Coloring Book for Toddlers by Hadaf Kids! This delightful coloring book is specifically designed for little hands and big imaginations, featuring simple yet engaging illustrations of your child's favorite sea creatures. From friendly dolphins to smiley starfish, each page offers a large, bold design that helps develop fine motor skills and hand-eye coordination in children aged 2 to 5.<p>Inside this book, you will find:</p><ul><li><b>Big and simple illustrations:</b> Perfect for toddlers learning to color within the lines.</li><li><b>A variety of ocean friends:</b> Includes whales, turtles, octopuses, and more.</li><li><b>Single-sided pages:</b> To prevent bleed-through and allow for easy removal and display.</li><li><b>Educational fun:</b> Helps toddlers recognize different marine animals while exploring their creativity.</li></ul><p>Whether it is for a rainy day at home or a quiet activity during travel, this book provides hours of screen-free entertainment. Give your preschooler the gift of creativity and watch their confidence grow as they bring these adorable ocean scenes to life with color.</p>",
+ "backText": "Explore the deep blue sea! This coloring book is perfect for toddlers ages 2-5. With large, simple designs of cute sea creatures, it helps little ones develop motor skills and creativity. Featuring bold lines and friendly ocean friends, it is the ideal first coloring book for preschoolers. Let your child's imagination swim wild with Hadaf Kids!",
+ "keywords": [
+  "sea creature activity book",
+  "preschool underwater art",
+  "first scribbling book kids",
+  "large print aquatic designs",
+  "toddler fine motor skill gifts",
+  "nursery school marine life",
+  "easy drawings for beginners"
+ ],
+ "categories": [
+  "Books > Children's Books > Animals > Marine Life",
+  "Books > Children's Books > Activities, Crafts & Games > Activity Books > Coloring Books",
+  "Books > Children's Books > Early Learning > Basic Concepts"
+ ],
+ "ageRange": "2-5",
+ "theme": {
+  "primary": "#003366",
+  "secondary": "#00BFFF"
+ },
+ "cover": {
+  "prompt": "A vibrant and cheerful underwater scene featuring a smiling cartoon baby shark and a friendly sea turtle swimming near colorful coral reefs. The style is clean, bold, and modern vector art with bright blues, yellows, and oranges. High-quality illustration, no text or letters, clear blue water background."
+ },
+ "character": "",
+ "items": [
+  {
+   "title_en": "Happy Dolphin",
+   "title_ar": "دلفين سعيد",
+   "prompt": "A happy cartoon dolphin jumping out of the water, thick bold outlines, very simple details, large white spaces for coloring."
+  },
+  {
+   "title_en": "Baby Sea Turtle",
+   "title_ar": "سلحفاة بحرية صغيرة",
+   "prompt": "A cute baby sea turtle swimming, large circular shell with simple patterns, big friendly eyes, thick black outlines."
+  },
+  {
+   "title_en": "Friendly Octopus",
+   "title_ar": "أخطبوط ودود",
+   "prompt": "A smiling octopus with eight thick tentacles, large round head, simple suction cup circles on arms, bold lines for toddlers."
+  },
+  {
+   "title_en": "Smiley Starfish",
+   "title_ar": "نجم البحر المبتسم",
+   "prompt": "A cheerful five-pointed starfish with a smiling face and tiny circles for texture, thick bold borders, easy for young kids."
+  },
+  {
+   "title_en": "Gentle Whale",
+   "title_ar": "حوت لطيف",
+   "prompt": "A giant friendly whale spouting a small water fountain from its blowhole, simple smooth curves, thick outlines, large area to color."
+  }
+ ],
+ "seed": "bmxwptl73iuh"
+}
