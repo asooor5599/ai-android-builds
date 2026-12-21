@@ -350,6 +350,94 @@ def grid_table(grid, marks=None, rtl=False):
     return '<table class="ws" dir="ltr" style="--c:%.3fin">%s</table>' % (cell, rows)
 
 
+
+# ---------------------------------------------------------------- procedural coloring patterns (no AI)
+def _pt(cx, cy, r, a):
+    return cx + r * math.cos(a), cy + r * math.sin(a)
+
+
+def mandala_svg(w, h, seed):
+    rnd = random.Random(seed)
+    W, H = w * 100, h * 100
+    cx, cy = W / 2, H / 2
+    R = min(W, H) / 2 - 6
+    sym = rnd.choice([8, 10, 12, 12, 16, 18, 20, 24])
+    sw = 2.2
+    out = []
+    r = R * rnd.uniform(0.06, 0.1)
+    out.append('<circle cx="%.1f" cy="%.1f" r="%.1f"/>' % (cx, cy, r))
+    while r < R * 0.97:
+        step = R * rnd.uniform(0.07, 0.14)
+        r2 = min(R, r + step)
+        k = sym * rnd.choice([1, 1, 2]) if r > R * 0.4 else sym
+        kind = rnd.choice(['petal', 'petal', 'petal2', 'arch', 'dots', 'tri', 'ring', 'leaf'])
+        off = rnd.choice([0, math.pi / k])
+        for i in range(k):
+            a = 2 * math.pi * i / k + off
+            da = math.pi / k
+            if kind in ('petal', 'petal2', 'leaf'):
+                wf = 0.9 if kind == 'petal' else 0.6
+                p1 = _pt(cx, cy, r, a); p2 = _pt(cx, cy, r2, a)
+                c1 = _pt(cx, cy, (r + r2) / 2, a - da * wf); c2 = _pt(cx, cy, (r + r2) / 2, a + da * wf)
+                out.append('<path d="M%.1f %.1fQ%.1f %.1f %.1f %.1fQ%.1f %.1f %.1f %.1fZ"/>' % (p1 + c1 + p2 + c2 + p1))
+                if kind == 'petal2' or (kind == 'leaf' and r2 - r > 18):
+                    q1 = _pt(cx, cy, r + (r2 - r) * 0.25, a); q2 = _pt(cx, cy, r + (r2 - r) * 0.75, a)
+                    out.append('<path d="M%.1f %.1fL%.1f %.1f"/>' % (q1 + q2))
+            elif kind == 'arch':
+                p1 = _pt(cx, cy, r, a - da); p2 = _pt(cx, cy, r, a + da); c = _pt(cx, cy, r2 * 1.02, a)
+                out.append('<path d="M%.1f %.1fQ%.1f %.1f %.1f %.1f"/>' % (p1 + c + p2))
+            elif kind == 'dots':
+                p = _pt(cx, cy, (r + r2) / 2, a)
+                out.append('<circle cx="%.1f" cy="%.1f" r="%.1f"/>' % (p[0], p[1], max(2.5, min((r2 - r) / 2.6, math.pi * r / k * 0.7))))
+            elif kind == 'tri':
+                p1 = _pt(cx, cy, r, a - da); p2 = _pt(cx, cy, r, a + da); p3 = _pt(cx, cy, r2, a)
+                out.append('<path d="M%.1f %.1fL%.1f %.1fL%.1f %.1fZ"/>' % (p1 + p3 + p2))
+        if kind in ('ring', 'dots', 'arch', 'tri') or rnd.random() < 0.5:
+            out.append('<circle cx="%.1f" cy="%.1f" r="%.1f"/>' % (cx, cy, r2))
+        r = r2
+    body = '<g fill="none" stroke="#111" stroke-width="%.1f" stroke-linejoin="round">%s</g>' % (sw, ''.join(out))
+    return svg(w, h, body)
+
+
+def star_poly(cx, cy, r, n, k, rot=0):
+    pts = [_pt(cx, cy, r, rot + 2 * math.pi * i / n) for i in range(n)]
+    order, i, seen = [], 0, set()
+    d = ''
+    for start in range(math.gcd(n, k)):
+        i = start; d += 'M%.1f %.1f' % pts[i]
+        while True:
+            i = (i + k) % n
+            d += 'L%.1f %.1f' % pts[i]
+            if i == start:
+                break
+    return d
+
+
+def islamic_svg(w, h, seed):
+    rnd = random.Random(seed)
+    W, H = w * 100, h * 100
+    n = rnd.choice([8, 8, 12, 10, 16])
+    k = {8: 3, 10: 3, 12: 5, 16: 5}[n]
+    cols = rnd.choice([2, 3, 3, 4])
+    cell = W / cols
+    rows = int(H // cell) + 1
+    oy = (H - rows * cell) / 2
+    d = ''
+    for i in range(cols + 1):
+        for j in range(rows + 1):
+            cx, cy = i * cell, oy + j * cell
+            r = cell * 0.5
+            d += star_poly(cx, cy, r, n, k, math.pi / n)
+            d += star_poly(cx, cy, r * 0.55, n, max(2, k - 1), 0)
+            d += 'M%.1f %.1f' % (cx + r * 0.2, cy) + ''.join('A%.1f %.1f 0 0 1 %.1f %.1f' % ((r * 0.2, r * 0.2) + _pt(cx, cy, r * 0.2, math.pi * (q + 1))) for q in range(2))
+            # small rosette between stars
+            mx, my = cx + cell / 2, cy + cell / 2
+            d += star_poly(mx, my, cell * 0.22, n // 2 if n >= 8 else n, 2 if n >= 8 else 1, 0)
+    frame = '<rect x="2" y="2" width="%.1f" height="%.1f" rx="10"/>' % (W - 4, H - 4)
+    clip = '<clipPath id="c"><rect x="0" y="0" width="%.1f" height="%.1f"/></clipPath>' % (W, H)
+    body = '<defs>%s</defs><g fill="none" stroke="#111" stroke-width="2.1" stroke-linejoin="round" clip-path="url(#c)"><path d="%s"/>%s</g>' % (clip, d, frame)
+    return svg(w, h, body)
+
 # ---------------------------------------------------------------- interior
 def page_css(pages, full_bleed=False):
     ins = inside_margin(pages)
@@ -504,6 +592,15 @@ def build_coloring():
         pages.append(blank)
     for k, it in enumerate(items):
         progress('images', 10 + int(70 * k / max(1, len(items))))
+        mode = spec.get('designMode', 'ai')
+        if mode in ('mandala', 'islamic', 'patterns'):
+            m = mode if mode != 'patterns' else ('mandala' if k % 2 == 0 else 'islamic')
+            art = (mandala_svg if m == 'mandala' else islamic_svg)(cw, ch - 0.35, '%s-%d' % (spec['id'], k))
+            cap = it.get('title_en') if LANG == 'en' else it.get('title_ar') if LANG == 'ar' else ('%s · %s' % (it.get('title_en', ''), it.get('title_ar', '')))
+            pages.append('<div class="pg coloring">%s<div class="center" style="font-size:10pt;color:#777;margin-top:.05in">%s</div></div>' % (art, esc(cap or '')))
+            if spec.get('singleSided', True):
+                pages.append(blank)
+            continue
         p = get_image('c%02d' % k, it.get('prompt') or it.get('title') or '', 'line', (3, 4))
         f = placed(p, cw, ch - 0.35, 'line')
         cap = it.get('title_en') if LANG == 'en' else it.get('title_ar') if LANG == 'ar' else ('%s · %s' % (it.get('title_en', ''), it.get('title_ar', '')))
