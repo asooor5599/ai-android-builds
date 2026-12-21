@@ -1,0 +1,45 @@
+{
+ "id": "bmxwq8k5tennmc",
+ "type": "notebook",
+ "lang": "en",
+ "trim": "6x9",
+ "paper": "white",
+ "bleed": false,
+ "ink": "black",
+ "pages": 100,
+ "style": "dotted",
+ "lineGap": 0.32,
+ "plannerKind": "daily",
+ "singleSided": true,
+ "imageSource": "auto",
+ "title": "Minimalist Desert Sunset Dotted Notebook",
+ "subtitle": "100 Page Bullet Grid Journal for High School and College Students, Aesthetic Golden Hour Sun and Sand Dunes Design for Note Taking and Creative Sketching",
+ "title_ar": "دفتر صحراء ميني مالست للطلاب",
+ "author": "Hadaf Press",
+ "description": "Elevate your academic journey with the Minimalist Desert Sunset Dotted Notebook by Hadaf Press. Designed specifically for students who appreciate clean aesthetics and functional design, this journal captures the serene beauty of a golden hour in the desert. Whether you are sketching diagrams, taking lecture notes, or organizing your weekly schedule, the subtle dot grid provides the perfect balance of structure and freedom.<br><br><b>Key Features:</b><p><ul><li><b>Spacious Layout:</b> 100 high-quality dotted pages offer plenty of room for all your creative and academic needs.</li><li><b>Versatile Use:</b> Ideal for bullet journaling, calligraphy, habit tracking, and scientific note-taking.</li><li><b>Premium Aesthetic:</b> A stunning minimal desert landscape cover that inspires calm and focus during busy study sessions.</li><li><b>Portable Size:</b> Designed to fit perfectly in backpacks and tote bags for on-the-go learning.</li></ul><p>Make your workspace more inspiring with a notebook that reflects your style. This dotted journal is more than just a place for notes; it is a tool for organization and self-expression. Perfect for back-to-school gifting or personal use, the Minimalist Desert Sunset Dotted Notebook is a must-have for the modern student.</p>",
+ "backText": "Bring the tranquility of the desert to your desk. This minimalist dotted notebook is designed to help you stay organized and inspired throughout the school year. Featuring a premium matte finish and high-quality paper, it is the perfect companion for students who value both style and substance. Capture your ideas, track your goals, and master your studies with Hadaf Press.",
+ "keywords": [
+  "bullet grid journal for school",
+  "aesthetic boho stationery aesthetic",
+  "landscape art composition book",
+  "dotted pages for calligraphy",
+  "student organization planner",
+  "minimalist sun and sand design",
+  "creative writing diary for teens"
+ ],
+ "categories": [
+  "Books > Education & Teaching > Schools & Teaching > Student Life",
+  "Books > Arts & Photography > Graphic Design > Typography",
+  "Books > Crafts, Hobbies & Home > Crafts & Hobbies > Papercrafts, Stamping & Stenciling > Papercrafts"
+ ],
+ "ageRange": "",
+ "theme": {
+  "primary": "#2C1810",
+  "secondary": "#E2725B"
+ },
+ "cover": {
+  "prompt": "A minimalist flat vector illustration of a desert landscape during sunset. The scene features simple, clean geometric shapes of rolling sand dunes in shades of warm terracotta, burnt orange, and ochre. A large, perfectly circular sun hangs low in the sky, colored in soft peach and gold. The sky is a smooth gradient of cream and pale orange. The art style is modern, sleek, and uncluttered, with no text, letters, or human figures."
+ },
+ "character": "",
+ "seed": "bmxwq8k5tennmc"
+}
