@@ -1,0 +1,109 @@
+{
+ "ok": true,
+ "id": "bmxwpi7qegmf",
+ "type": "kids",
+ "lang": "bi",
+ "title": "Sami's Desert Journey",
+ "pages": 24,
+ "trim": "8.5x8.5",
+ "trimIn": [
+  8.5,
+  8.5
+ ],
+ "bleed": true,
+ "paper": "color",
+ "ink": "premium",
+ "spineIn": 0.0563,
+ "coverIn": [
+  17.3063,
+  8.75
+ ],
+ "interiorIn": [
+  8.625,
+  8.75
+ ],
+ "coverPx": [
+  5192,
+  2625
+ ],
+ "printCostUSD": 2.92,
+ "minPriceUSD": 4.88,
+ "suggestedPriceUSD": 12.99,
+ "royaltyUSD": 4.87,
+ "images": {
+  "gemini": 0,
+  "free": 7,
+  "failed": 0,
+  "cached": 0
+ },
+ "checks": [
+  {
+   "ok": true,
+   "msg": "عدد الصفحات 24 (الحد الأدنى 24)"
+  },
+  {
+   "ok": true,
+   "msg": "عدد الصفحات ضمن الحد الأعلى 828"
+  },
+  {
+   "ok": true,
+   "msg": "عدد الصفحات زوجي"
+  },
+  {
+   "ok": true,
+   "msg": "مقاس صفحات الداخل 8.625 × 8.750 إنش (مع نزيف)"
+  },
+  {
+   "ok": true,
+   "msg": "مقاس الغلاف 17.306 × 8.750 إنش وعرض الكعب 0.056 إنش"
+  },
+  {
+   "ok": true,
+   "msg": "الخطوط مضمّنة داخل ملف PDF"
+  },
+  {
+   "ok": true,
+   "msg": "كل الصور اتولدت"
+  },
+  {
+   "ok": true,
+   "msg": "بدون نص على الكعب (KDP تسمح بنص الكعب من 80 صفحة)"
+  }
+ ],
+ "warnings": [
+  "كتاب ثنائي اللغة: اختر الإنجليزية كلغة أساسية في KDP، وممكن KDP تطلب مراجعة لأن العربية غير مدعومة للورقي.",
+  "الصور من المصدر المجاني (FLUX) ومكبّرة لـ 300 DPI — راجع الجودة قبل النشر.",
+  "المحتوى/الصور مولّدة بالذكاء الاصطناعي — لازم تختار \"AI-generated\" في سؤال المحتوى عند الرفع على KDP."
+ ],
+ "files": {
+  "cover.pdf": 356207,
+  "ebook.docx": 2279977,
+  "ebook.epub": 2570260,
+  "ebook_cover.jpg": 304928,
+  "interior.pdf": 1833686,
+  "preview-01.jpg": 7585,
+  "preview-02.jpg": 5248,
+  "preview-03.jpg": 6475,
+  "preview-04.jpg": 15075,
+  "preview-05.jpg": 17660,
+  "preview-06.jpg": 15567,
+  "preview-07.jpg": 16136,
+  "preview-08.jpg": 15234,
+  "preview-cover.jpg": 37589
+ },
+ "previews": [
+  "preview-01.jpg",
+  "preview-02.jpg",
+  "preview-03.jpg",
+  "preview-04.jpg",
+  "preview-05.jpg",
+  "preview-06.jpg",
+  "preview-07.jpg",
+  "preview-08.jpg"
+ ],
+ "ebook": [
+  "ebook.epub",
+  "ebook.docx"
+ ],
+ "builtAt": "2026-12-21T03:27:15Z"
+}
