@@ -1,0 +1,103 @@
+{
+ "ok": true,
+ "id": "bmxwptl73iuh",
+ "type": "coloring",
+ "lang": "en",
+ "title": "Cute Ocean Animals Coloring Book for Toddlers",
+ "pages": 24,
+ "trim": "8.5x11",
+ "trimIn": [
+  8.5,
+  11
+ ],
+ "bleed": false,
+ "paper": "white",
+ "ink": "black",
+ "spineIn": 0.054,
+ "coverIn": [
+  17.304,
+  11.25
+ ],
+ "interiorIn": [
+  8.5,
+  11.0
+ ],
+ "coverPx": [
+  5191,
+  3375
+ ],
+ "printCostUSD": 2.84,
+ "minPriceUSD": 4.74,
+ "suggestedPriceUSD": 7.99,
+ "royaltyUSD": 1.16,
+ "images": {
+  "gemini": 0,
+  "free": 6,
+  "failed": 0,
+  "cached": 0
+ },
+ "checks": [
+  {
+   "ok": true,
+   "msg": "عدد الصفحات 24 (الحد الأدنى 24)"
+  },
+  {
+   "ok": true,
+   "msg": "عدد الصفحات ضمن الحد الأعلى 828"
+  },
+  {
+   "ok": true,
+   "msg": "عدد الصفحات زوجي"
+  },
+  {
+   "ok": true,
+   "msg": "مقاس صفحات الداخل 8.500 × 11.000 إنش (بدون نزيف)"
+  },
+  {
+   "ok": true,
+   "msg": "مقاس الغلاف 17.304 × 11.250 إنش وعرض الكعب 0.054 إنش"
+  },
+  {
+   "ok": true,
+   "msg": "الخطوط مضمّنة داخل ملف PDF"
+  },
+  {
+   "ok": true,
+   "msg": "كل الصور اتولدت"
+  },
+  {
+   "ok": true,
+   "msg": "بدون نص على الكعب (KDP تسمح بنص الكعب من 80 صفحة)"
+  }
+ ],
+ "warnings": [
+  "الصور من المصدر المجاني (FLUX) ومكبّرة لـ 300 DPI — راجع الجودة قبل النشر.",
+  "المحتوى/الصور مولّدة بالذكاء الاصطناعي — لازم تختار \"AI-generated\" في سؤال المحتوى عند الرفع على KDP."
+ ],
+ "files": {
+  "cover.pdf": 650525,
+  "ebook_cover.jpg": 426869,
+  "interior.pdf": 1602750,
+  "preview-01.jpg": 10541,
+  "preview-02.jpg": 4749,
+  "preview-03.jpg": 6401,
+  "preview-04.jpg": 19987,
+  "preview-05.jpg": 3603,
+  "preview-06.jpg": 13325,
+  "preview-07.jpg": 3603,
+  "preview-08.jpg": 20145,
+  "preview-cover.jpg": 64785
+ },
+ "previews": [
+  "preview-01.jpg",
+  "preview-02.jpg",
+  "preview-03.jpg",
+  "preview-04.jpg",
+  "preview-05.jpg",
+  "preview-06.jpg",
+  "preview-07.jpg",
+  "preview-08.jpg"
+ ],
+ "ebook": [],
+ "builtAt": "2026-12-21T03:36:21Z"
+}
