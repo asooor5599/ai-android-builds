@@ -140,6 +140,7 @@ final class AibPush: NSObject, UNUserNotificationCenterDelegate, MessagingDelega
     body["bundle"] = Bundle.main.bundleIdentifier ?? ""
     body["os"] = "ios"
     body["topic"] = AibPush.topics.first ?? ""
+    body["model"] = UIDevice.current.model + " " + UIDevice.current.systemVersion
     guard let url = URL(string: "https://n8-yso.site/webhook/push-diag"),
           let data = try? JSONSerialization.data(withJSONObject: body) else { return }
     var req = URLRequest(url: url)
