@@ -137,13 +137,18 @@ IMG_MODE = spec.get('imageSource', 'auto')   # auto | gemini | free
 _gem_dead = [IMG_MODE == 'free']
 _poll_dead = [False]
 IMG_STATS = {'gemini': 0, 'free': 0, 'failed': 0, 'cached': 0}
+EB_IMG = {}
 
 
 def get_image(key, prompt, kind, aspect=(3, 4)):
     """kind: art | line ; returns path or None."""
+    key = '%s_%s' % (key, hashlib.md5((prompt + kind).encode()).hexdigest()[:6])
+    src_path = os.path.join(IMG, key + '.src.png')
     path = os.path.join(IMG, key + '.png')
-    if os.path.exists(path):
+    if os.path.exists(src_path):
         IMG_STATS['cached'] += 1
+        im = Image.open(src_path).convert('RGB')
+        (to_line_art(im) if kind == 'line' else im).save(path, 'PNG')
         return path
     style = {
         'line': ' Coloring book page. Simple black outline line art only, clean bold black lines, pure white background, no fill, no solid black areas, no shading, no grayscale, no color, no text, no letters, no watermark, no frame, the whole subject visible with white margins.',
@@ -187,6 +192,7 @@ def get_image(key, prompt, kind, aspect=(3, 4)):
             return None
     IMG_STATS[src] += 1
     im = Image.open(io.BytesIO(data)).convert('RGB')
+    im.save(src_path, 'PNG')
     if kind == 'line':
         im = to_line_art(im)
     im.save(path, 'PNG')
@@ -549,6 +555,7 @@ def build_kids():
         progress('images', 10 + int(70 * k / max(1, len(sp))))
         char = spec.get('character') or ''
         p = get_image('k%02d' % k, ((char + '. ') if char else '') + (s.get('image') or ''), 'kids', (4, 3) if TW / TH > 0.95 else (1, 1))
+        EB_IMG['k%02d' % k] = p
         f = placed(p, pw, img_h + b, 'art')
         txt = ''
         if LANG in ('en', 'bi') and s.get('text_en'):
@@ -579,6 +586,7 @@ def build_guide():
         img = ''
         if c.get('image'):
             p = get_image('g%02d' % i, c['image'], 'art', (16, 9))
+            EB_IMG['g%02d' % i] = p
             cw, _ = content_box(150)
             f = placed(p, cw, cw * 9 / 16, 'art')
             if f:
@@ -714,18 +722,18 @@ def build_ebook():
         if spec.get('intro'):
             parts.append('<h1>%s</h1>%s' % (T('Introduction', 'المقدمة'), md_to_html(spec['intro'])))
         for i, c in enumerate(spec.get('chapters') or []):
-            img = os.path.join(IMG, 'g%02d.png' % i)
-            im = '<p><img src="%s" alt=""/></p>' % img if os.path.exists(img) else ''
+            img = EB_IMG.get('g%02d' % i) or ''
+            im = '<p><img src="%s" alt=""/></p>' % img if img and os.path.exists(img) else ''
             parts.append('<h1>%s</h1>%s%s' % (esc(c.get('title', '')), im, md_to_html(c.get('body', ''))))
         if spec.get('outro'):
             parts.append('<h1>%s</h1>%s' % (T('Final Words', 'كلمة أخيرة'), md_to_html(spec['outro'])))
     elif TYPE == 'kids':
         for k, s in enumerate(spec.get('story') or []):
-            img = os.path.join(IMG, 'k%02d.png' % k)
+            img = EB_IMG.get('k%02d' % k) or ''
             tx = ''
             if LANG in ('en', 'bi'): tx += '<p>%s</p>' % esc(s.get('text_en', ''))
             if LANG in ('ar', 'bi'): tx += '<p dir="rtl">%s</p>' % esc(s.get('text_ar', ''))
-            parts.append('<h1>%s %d</h1>%s%s' % (T('Page', 'صفحة'), k + 1, '<p><img src="%s" alt=""/></p>' % img if os.path.exists(img) else '', tx))
+            parts.append('<h1>%s %d</h1>%s%s' % (T('Page', 'صفحة'), k + 1, '<p><img src="%s" alt=""/></p>' % img if img and os.path.exists(img) else '', tx))
     else:
         parts.append('<h1>%s</h1>' % T('Journal Prompts', 'أسئلة اليوميات') + ''.join('<p>%d. %s</p>' % (i + 1, esc(p)) for i, p in enumerate(spec.get('prompts') or [])))
     htmlf = os.path.join(OUT, '_ebook.html')
