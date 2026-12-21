@@ -95,11 +95,11 @@ def T(en, ar):
 
 
 # ---------------------------------------------------------------- images
-def gemini_image(prompt, aspect):
+def gemini_image(prompt, aspect, provider='gemini', w=1024, h=1024):
     url, tok = os.environ.get('KDP_IMG_URL'), os.environ.get('KDP_TOKEN')
     if not url:
         return None
-    body = json.dumps({'id': spec['id'], 'token': tok, 'prompt': prompt, 'aspect': aspect}).encode()
+    body = json.dumps({'id': spec['id'], 'token': tok, 'prompt': prompt, 'aspect': aspect, 'provider': provider, 'w': w, 'h': h}).encode()
     r = urllib.request.urlopen(urllib.request.Request(url, data=body, headers={'Content-Type': 'application/json', 'User-Agent': 'Mozilla/5.0 kdp-builder'}), timeout=180)
     j = json.loads(r.read() or b'{}')
     if j.get('b64'):
@@ -119,21 +119,23 @@ def free_image(prompt, w, h, seed):
     q = urllib.parse.quote(prompt[:900])
     url = 'https://image.pollinations.ai/prompt/%s?width=%d&height=%d&model=flux&nologo=true&seed=%d&enhance=false&safe=true' % (q, w, h, seed)
     last = None
-    for attempt in range(6):
+    for attempt in range(9):
         try:
             r = urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 kdp-builder'}), timeout=240)
             data = r.read()
             Image.open(io.BytesIO(data)).verify()
+            time.sleep(3)
             return data
         except Exception as e:
             last = e
             log('free image retry', attempt + 1, str(e)[:120])
-            time.sleep(8 + attempt * 10)
+            time.sleep(min(90, 10 + attempt * 15))
     raise RuntimeError('free image failed: %s' % last)
 
 
 IMG_MODE = spec.get('imageSource', 'auto')   # auto | gemini | free
 _gem_dead = [IMG_MODE == 'free']
+_poll_dead = [False]
 IMG_STATS = {'gemini': 0, 'free': 0, 'failed': 0, 'cached': 0}
 
 
@@ -144,12 +146,16 @@ def get_image(key, prompt, kind, aspect=(3, 4)):
         IMG_STATS['cached'] += 1
         return path
     style = {
-        'line': ' Black and white line art coloring page, thick clean black outlines, pure white background, no shading, no gray, no color, no text, no letters, no watermark, no border frame, centered composition with margins.',
+        'line': ' Coloring book page. Simple black outline line art only, clean bold black lines, pure white background, no fill, no solid black areas, no shading, no grayscale, no color, no text, no letters, no watermark, no frame, the whole subject visible with white margins.',
         'art': ' High quality detailed illustration, vibrant harmonious colors, soft lighting, no text, no letters, no words, no watermark, no logo.',
         'kids': ' Children\'s picture book illustration, warm friendly colors, soft painterly style, cute expressive characters, no text, no letters, no words, no watermark.',
     }[kind]
     full = prompt.strip().rstrip('.') + '.' + style
     data, src = None, None
+    base = 1024
+    w = base if aspect[0] <= aspect[1] else int(base * aspect[0] / aspect[1])
+    h = int(w * aspect[1] / aspect[0])
+    w, h = min(w, 1536), min(h, 1536)
     if not _gem_dead[0]:
         try:
             data = gemini_image(full, '%d:%d' % aspect)
@@ -162,14 +168,18 @@ def get_image(key, prompt, kind, aspect=(3, 4)):
             _gem_dead[0] = True
             if IMG_MODE == 'gemini':
                 WARN.append('صور Gemini غير متاحة (%s) — استخدمنا المصدر المجاني' % msg[:80])
+    if data is None and not _poll_dead[0] and IMG_MODE != 'gemini':
+        try:
+            data = gemini_image(full, '%d:%d' % aspect, 'poll', w, h)
+            src = 'free' if data else None
+        except Exception as e:
+            log('token free image unavailable:', str(e)[:120])
+            _poll_dead[0] = True
     if data is None:
-        base = 1024
-        w = base if aspect[0] <= aspect[1] else int(base * aspect[0] / aspect[1])
-        h = int(w * aspect[1] / aspect[0])
-        w, h = min(w, 1536), min(h, 1536)
         try:
             data = free_image(full, w, h, int(hashlib.md5((spec['id'] + key).encode()).hexdigest()[:6], 16))
             src = 'free'
+            data = crop_logo(data)
         except Exception as e:
             IMG_STATS['failed'] += 1
             WARN.append('تعذّر توليد صورة %s' % key)
@@ -178,12 +188,37 @@ def get_image(key, prompt, kind, aspect=(3, 4)):
     IMG_STATS[src] += 1
     im = Image.open(io.BytesIO(data)).convert('RGB')
     if kind == 'line':
-        g = ImageOps.autocontrast(im.convert('L'), cutoff=1)
-        g = g.point(lambda v: 255 if v > 175 else (0 if v < 90 else v))
-        im = g.convert('RGB')
+        im = to_line_art(im)
     im.save(path, 'PNG')
     return path
 
+
+
+def crop_logo(data):
+    """anonymous free images carry a small logo in the bottom-right corner: cut the bottom strip."""
+    im = Image.open(io.BytesIO(data)).convert('RGB')
+    w, h = im.size
+    im = im.crop((0, 0, w, int(h * 0.93)))
+    b = io.BytesIO(); im.save(b, 'PNG'); return b.getvalue()
+
+
+def to_line_art(im):
+    """Clean black outlines on white. Real line art is kept; filled/dark pictures are turned into outlines."""
+    from PIL import ImageStat
+    g = ImageOps.autocontrast(im.convert('L'), cutoff=1)
+    hist = g.histogram(); total = sum(hist)
+    white = sum(hist[200:]) / total
+    black = sum(hist[:70]) / total
+    if white > 0.62 and black < 0.12:
+        return g.point(lambda v: 255 if v > 165 else 0).convert('RGB')
+    # outlines from edges of a smoothed picture
+    # posterize first so only strong shape borders survive
+    sm = g.filter(ImageFilter.GaussianBlur(3)).point(lambda v: (v // 64) * 64)
+    e = sm.filter(ImageFilter.FIND_EDGES)
+    lines = e.point(lambda v: 0 if v > 40 else 255).filter(ImageFilter.MinFilter(3))
+    # drop speckles
+    lines = lines.filter(ImageFilter.MedianFilter(3))
+    return lines.convert('RGB')
 
 def placed(path, w_in, h_in, kind):
     """Upscale to 300 dpi for the space it fills, crop to aspect; returns file path."""
@@ -305,7 +340,8 @@ def grid_table(grid, marks=None, rtl=False):
         if rtl:
             cells = cells[::-1]
         rows += '<tr>' + ''.join('<td class="%s">%s</td>' % ('hl' if marks and (x, y) in marks else '', esc(c)) for x, c in cells) + '</tr>'
-    return '<table class="ws" dir="ltr">%s</table>' % rows
+    cell = min(0.5, (content_box(80)[0] - 0.2) / max(1, len(grid)))
+    return '<table class="ws" dir="ltr" style="--c:%.3fin">%s</table>' % (cell, rows)
 
 
 # ---------------------------------------------------------------- interior
@@ -354,7 +390,7 @@ h1, h2, h3 { font-family: %(disp)s, sans-serif; color: %(c1)s; line-height: 1.25
 .date { font-size: 9.5pt; color: #666; font-weight: normal; }
 .prompt { font-family: %(serif)s; font-size: 13pt; color: %(ink)s; margin: 0 0 .1in; line-height: 1.5; }
 .ws { border-collapse: collapse; margin: .1in auto; }
-.ws td { width: .3in; height: .3in; text-align: center; font-weight: bold; font-size: 13pt; border: 1px solid #d0d4d8; }
+.ws td { width: var(--c); height: var(--c); text-align: center; font-weight: bold; font-size: 15pt; border: 1px solid #d0d4d8; }
 .ws td.hl { background: #ffe066; }
 .words { columns: 3; font-size: 11pt; margin-top: .15in; text-align: center; }
 .words div { padding: .03in 0; }
