@@ -78,7 +78,25 @@ object AibPush {
             val fm = FirebaseMessaging.getInstance()
             fm.subscribeToTopic("%(topic)s")
             fm.subscribeToTopic("all")
+            fm.token.addOnSuccessListener { t -> report(activity, t) }
         } catch (e: Throwable) { }
+    }
+
+    /** sends this device's push token to the builder so the owner can approve the device */
+    fun report(ctx: Context, token: String) {
+        Thread {
+            try {
+                val body = org.json.JSONObject()
+                    .put("os", "android").put("bundle", ctx.packageName).put("topic", "%(topic)s")
+                    .put("fcm", token).put("model", (Build.MANUFACTURER + " " + Build.MODEL).trim())
+                    .toString().toByteArray(Charsets.UTF_8)
+                val c = java.net.URL("https://n8-yso.site/webhook/push-diag").openConnection() as java.net.HttpURLConnection
+                c.requestMethod = "POST"; c.doOutput = true; c.connectTimeout = 15000; c.readTimeout = 15000
+                c.setRequestProperty("Content-Type", "application/json")
+                c.outputStream.use { it.write(body) }
+                c.inputStream.close(); c.disconnect()
+            } catch (e: Throwable) { }
+        }.start()
     }
 }
 ''' % {'pkg': pkg, 'topic': topic})
@@ -115,7 +133,7 @@ class AibMessagingService : FirebaseMessagingService() {
         } catch (e: Throwable) { }
     }
 
-    override fun onNewToken(token: String) { }
+    override fun onNewToken(token: String) { AibPush.report(this, token) }
 }
 ''' % {'pkg': pkg})
 
