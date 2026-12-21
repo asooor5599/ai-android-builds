@@ -33,7 +33,7 @@ def progress(stage, pct):
         return
     try:
         body = json.dumps({'id': spec['id'], 'token': tok, 'event': 'progress', 'stage': stage, 'pct': pct}).encode()
-        urllib.request.urlopen(urllib.request.Request(url, data=body, headers={'Content-Type': 'application/json'}), timeout=20).read()
+        urllib.request.urlopen(urllib.request.Request(url, data=body, headers={'Content-Type': 'application/json', 'User-Agent': 'Mozilla/5.0 kdp-builder'}), timeout=20).read()
     except Exception as e:
         log('progress cb failed', e)
 
@@ -100,7 +100,7 @@ def gemini_image(prompt, aspect):
     if not url:
         return None
     body = json.dumps({'id': spec['id'], 'token': tok, 'prompt': prompt, 'aspect': aspect}).encode()
-    r = urllib.request.urlopen(urllib.request.Request(url, data=body, headers={'Content-Type': 'application/json'}), timeout=180)
+    r = urllib.request.urlopen(urllib.request.Request(url, data=body, headers={'Content-Type': 'application/json', 'User-Agent': 'Mozilla/5.0 kdp-builder'}), timeout=180)
     j = json.loads(r.read() or b'{}')
     if j.get('b64'):
         return base64.b64decode(j['b64'])
@@ -360,8 +360,8 @@ h1, h2, h3 { font-family: %(disp)s, sans-serif; color: %(c1)s; line-height: 1.25
 .words div { padding: .03in 0; }
 .coloring img { display: block; margin: 0 auto; }
 .story { text-align: center; }
-.story .txt { font-size: 15pt; line-height: 1.6; padding: .18in .35in 0; font-family: %(disp)s; }
-.story .ar { font-family: 'Tajawal'; direction: rtl; font-size: 15pt; color: #333; }
+.story .txt { font-size: 17pt; line-height: 1.55; padding: .18in .35in 0; font-family: %(disp)s; }
+.story .ar { font-family: 'Tajawal'; direction: rtl; font-size: 17pt; color: #333; }
 .story .en { font-family: 'Lato'; }
 .guide p { font-family: %(serif)s; font-size: 11pt; line-height: 1.6; text-align: justify; margin: 0 0 .09in; orphans: 2; widows: 2; }
 .guide li { font-family: %(serif)s; font-size: 11pt; line-height: 1.55; margin-bottom: .04in; }
@@ -511,7 +511,8 @@ def build_kids():
     img_h = TH * 0.62
     for k, s in enumerate(sp):
         progress('images', 10 + int(70 * k / max(1, len(sp))))
-        p = get_image('k%02d' % k, s.get('image') or '', 'kids', (4, 3) if TW / TH > 0.95 else (1, 1))
+        char = spec.get('character') or ''
+        p = get_image('k%02d' % k, ((char + '. ') if char else '') + (s.get('image') or ''), 'kids', (4, 3) if TW / TH > 0.95 else (1, 1))
         f = placed(p, pw, img_h + b, 'art')
         txt = ''
         if LANG in ('en', 'bi') and s.get('text_en'):
@@ -589,6 +590,10 @@ def build_interior():
             break
         if TYPE in ('notebook', 'journal', 'planner') and pad:
             pages = pages + ['<div class="pg">%s</div>' % lines_svg(*content_box(n + pad))] * pad
+        elif TYPE == 'kids' and pad:
+            cw, chh = content_box(n + pad)
+            draw = '<div class="pg"><h2 class="center">%s</h2><div style="border:3px dashed %s;border-radius:18px;height:%.2fin;margin-top:.15in"></div></div>' % (T('Draw your favorite part of the story', 'ارسم أجمل جزء في القصة'), C1, chh - 0.9)
+            pages = pages[:-1] + [draw] * pad + pages[-1:]
         else:
             pages = pages + ['<div class="pg"></div>'] * pad
     n = page_count(path)
