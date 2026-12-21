@@ -1,0 +1,98 @@
+{
+ "id": "bmxwqxx9v639",
+ "type": "coloring",
+ "lang": "en",
+ "trim": "8.5x11",
+ "paper": "white",
+ "bleed": false,
+ "ink": "black",
+ "pages": 120,
+ "style": "lined",
+ "designMode": "patterns",
+ "lineGap": 0.32,
+ "plannerKind": "daily",
+ "singleSided": true,
+ "imageSource": "auto",
+ "title": "Mindful Mandalas: A Zen Coloring Journey",
+ "subtitle": "Stress Relieving Circular Patterns and Intricate Geometric Designs for Adult Relaxation and Spiritual Peace",
+ "title_ar": "ماندالا ذهنية: رحلة تلوين هادئة",
+ "author": "Hadaf Press",
+ "description": "<p><b>Unwind, breathe, and find your inner peace.</b></p><p>Welcome to <i>Mindful Mandalas</i>, a curated collection of intricate illustrations designed specifically to soothe the mind and spark creativity. In today's fast-paced world, finding a moment of stillness can be a challenge. This coloring book serves as your personal sanctuary, offering a meditative escape through the ancient art of the mandala.</p><p><b>Why you will love this book:</b></p><ul><li><b>Relaxing Designs:</b> Every page features unique, symmetrical patterns that help reduce anxiety and promote mindfulness.</li><li><b>Creative Expression:</b> Whether you are a beginner or an experienced artist, these designs provide the perfect canvas for your color palette.</li><li><b>Single-Subject Focus:</b> Each mandala is carefully centered to provide a balanced and satisfying coloring experience.</li><li><b>Stress Relief:</b> Scientific studies show that coloring complex patterns can lower heart rates and improve mental clarity.</li></ul><p>Explore a variety of themes, from celestial cycles to organic floral structures. Each design is crafted with fine lines and professional detail to ensure hours of therapeutic enjoyment. Perfect as a gift for yourself or a loved one in need of a quiet moment. Let <b>Hadaf Press</b> guide you on a journey toward tranquility and artistic fulfillment.</p>",
+ "backText": "Rediscover tranquility with Mindful Mandalas. This premium coloring book for adults features 50 unique, hand-drawn circular patterns designed to melt away stress and inspire your creative spirit. From intricate geometric shapes to flowing organic forms, each page offers a peaceful retreat for your mind. Grab your favorite pencils and embark on a meditative journey toward inner balance and artistic serenity today.",
+ "keywords": [
+  "mindfulness gifts for women",
+  "therapeutic art therapy book",
+  "geometric pattern coloring",
+  "meditative hobby for seniors",
+  "intricate design patterns",
+  "calm coloring activities",
+  "symmetrical art for relaxation"
+ ],
+ "categories": [
+  "Books > Crafts, Hobbies & Home > Crafts & Hobbies > Coloring Books for Grown-Ups > Mandalas & Patterns",
+  "Books > Health, Fitness & Dieting > Mental Health > Stress Management",
+  "Books > Self-Help > Art Therapy & Relaxation"
+ ],
+ "ageRange": "",
+ "theme": {
+  "primary": "#1A2238",
+  "secondary": "#D4AF37"
+ },
+ "cover": {
+  "prompt": "A high-quality, vibrant, symmetrical mandala illustration with intricate gold and teal patterns, centered on a deep navy blue background, professional book cover art style, high resolution, clean lines, no text"
+ },
+ "character": "",
+ "items": [
+  {
+   "title_en": "The Blooming Lotus Mandala",
+   "title_ar": "ماندالا زهرة اللوتس",
+   "prompt": "Intricate mandala centered around a blooming lotus flower, with layered petals featuring fine filigree and geometric dot work, clean black and white lines for coloring."
+  },
+  {
+   "title_en": "Celestial Sun and Moon",
+   "title_ar": "الشمس والقمر السماوية",
+   "prompt": "A balanced mandala design merging a crescent moon and a radiant sun, filled with stars and swirling cosmic patterns, detailed adult coloring page style."
+  },
+  {
+   "title_en": "Geometric Starburst",
+   "title_ar": "انفجار النجم الهندسي",
+   "prompt": "A complex geometric mandala with sharp star-like angles and interlocking diamond shapes, creating a 3D effect through intricate line art."
+  },
+  {
+   "title_en": "The Tree of Life Circle",
+   "title_ar": "دائرة شجرة الحياة",
+   "prompt": "A circular mandala featuring a stylized tree of life in the center, branches and roots morphing into intricate Celtic knotwork and leafy patterns."
+  },
+  {
+   "title_en": "Peacock Feather Symmetry",
+   "title_ar": "تناظر ريش الطاووس",
+   "prompt": "A mandala inspired by peacock feathers, with repetitive eye-like patterns and flowing organic plumes, highly detailed and symmetrical."
+  },
+  {
+   "title_en": "Sacred Heart Geometry",
+   "title_ar": "هندسة القلب المقدس",
+   "prompt": "A heart-shaped central mandala surrounded by radiating lace-like patterns and floral accents, designed for deep relaxation."
+  },
+  {
+   "title_en": "Ocean Wave Mandala",
+   "title_ar": "ماندالا موج البحر",
+   "prompt": "A circular design featuring stylized cresting waves and bubble patterns, flowing in a rhythmic spiral, clean line art for adults."
+  },
+  {
+   "title_en": "Desert Rose Pattern",
+   "title_ar": "نمط وردة الصحراء",
+   "prompt": "A mandala based on succulent plants and desert flora, with thick fleshy leaves arranged in a perfect geometric spiral, intricate shading lines."
+  },
+  {
+   "title_en": "Snowflake Crystal Mandala",
+   "title_ar": "ماندالا بلورة الثلج",
+   "prompt": "A hyper-detailed snowflake-inspired mandala with hexagonal symmetry and crystalline structures, fine lines and sharp details."
+  },
+  {
+   "title_en": "The Wisdom Owl Mandala",
+   "title_ar": "ماندالا بومة الحكمة",
+   "prompt": "The silhouette of an owl's face transformed into a complex mandala, with feathers made of repeating paisley and floral motifs."
+  }
+ ],
+ "seed": "bmxwqxx9v639"
+}
