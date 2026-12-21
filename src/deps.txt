@@ -1,0 +1,8 @@
+webview_flutter
+connectivity_plus
+shared_preferences
+url_launcher
+permission_handler
+geolocator
+flutter_local_notifications
+timezone
