@@ -1,0 +1,67 @@
+{
+ "id": "bmxwq8k0zbaf",
+ "type": "coloring",
+ "lang": "ar",
+ "trim": "8.5x11",
+ "paper": "white",
+ "bleed": false,
+ "ink": "black",
+ "pages": 120,
+ "style": "lined",
+ "lineGap": 0.32,
+ "plannerKind": "daily",
+ "singleSided": true,
+ "imageSource": "auto",
+ "title": "أنماط هندسية إسلامية: فن المندالا للاسترخاء",
+ "subtitle": "كتاب تلوين للكبار يضم زخارف إسلامية معقدة وتصاميم هندسية تقليدية لتقليل التوتر وتحفيز الإبداع الفني",
+ "title_ar": "أنماط هندسية إسلامية: فن المندالا للاسترخاء",
+ "author": "Hadaf Press",
+ "description": "<p>استمتع برحلة من الهدوء والسكينة مع كتاب التلوين الحصري من <b>Hadaf Press</b>. يقدم هذا الكتاب مجموعة فريدة من الأنماط الهندسية الإسلامية المستوحاة من أعظم فنون العمارة والزخرفة في التاريخ الإسلامي، مصممة خصيصاً لتناسب الكبار الباحثين عن تجربة فنية مريحة للأعصاب.</p><ul><li><b>تصاميم معقدة:</b> يحتوي الكتاب على زخارف متداخلة تجمع بين دقة الهندسة وجمال الفن التجريدي.</li><li><b>تخفيف التوتر:</b> يساعد التلوين المركز على تحقيق حالة من اليقظة الذهنية والابتعاد عن ضغوط الحياة اليومية.</li><li><b>جودة فنية:</b> خطوط واضحة ونقية تضمن لك تجربة تلوين مثالية باستخدام أقلام الرصاص أو الألوان المائية.</li><li><b>تنوع ثقافي:</b> استكشف فنون الأرابيسك والنجمة الثمانية والأنماط اللانهائية التي تعبر عن التوازن والانسجام.</li></ul><p>سواء كنت فناناً متمرساً أو تبحث عن هواية جديدة، فإن هذا الكتاب هو رفيقك المثالي لاستعادة توازنك الداخلي والتعبير عن إبداعك من خلال الألوان. اجعل كل صفحة لوحة فنية تعكس جمال التراث الإسلامي العريق.</p>",
+ "backText": "انغمس في عالم من الجمال الهندسي مع Hadaf Press. هذا الكتاب ليس مجرد وسيلة للتسلية، بل هو دعوة للتأمل والاسترخاء من خلال فن الزخرفة الإسلامية العريق. اكتشف سحر الأنماط المتكررة والتصاميم المتناظرة التي تأخذك في رحلة بصرية فريدة نحو السكون النفسي. مثالي كهدية مميزة أو كأداة شخصية لممارسة التأمل الإبداعي وتطوير مهارات التركيز والهدوء.",
+ "keywords": [
+  "زخرفة إسلامية تلوين",
+  "أنشطة ذهنية للكبار",
+  "فن العمارة الإسلامية",
+  "هدايا رمضانية إبداعية",
+  "ماندالا عربية تقليدية",
+  "علاج بالفن والهدوء",
+  "تصميم أرابيسك هندسي"
+ ],
+ "categories": [
+  "Books > Arts & Photography > History & Criticism > Religious",
+  "Books > Crafts, Hobbies & Home > Crafts & Hobbies > Coloring Books for Grown-Ups > Religious & Inspirational",
+  "Books > Religion & Spirituality > Islam > Art, Architecture & Photography"
+ ],
+ "ageRange": "",
+ "theme": {
+  "primary": "#004d40",
+  "secondary": "#c5a059"
+ },
+ "cover": {
+  "prompt": "An intricate Islamic geometric mandala centered on a deep emerald green background. The design features complex interlocking star patterns and arabesque flourishes in shimmering gold lines. Symmetrical composition, high-end professional book cover style, elegant and minimalist aesthetic, sharp clean vector lines."
+ },
+ "character": "",
+ "items": [
+  {
+   "title_en": "Twelve-Pointed Star Mandala",
+   "title_ar": "مندالا النجمة الاثني عشرية",
+   "prompt": "A complex 12-pointed Islamic star mandala with interlacing geometric strapwork, filling a circular frame. Detailed fine lines with micro-patterns inside each geometric cell for adult coloring."
+  },
+  {
+   "title_en": "Arabesque Floral Geometry",
+   "title_ar": "زخرفة الأرابيسك النباتية",
+   "prompt": "Symmetrical circular mandala combining rigid geometric polygons with fluid vine-like arabesque curves. Intricate botanical details integrated into a mathematical structure, thin black outlines on white background."
+  },
+  {
+   "title_en": "Girih Tile Pattern",
+   "title_ar": "نمط بلاط الجيريه",
+   "prompt": "A sophisticated Girih tile pattern arranged in a mandala format, featuring complex overlapping hexagons and decagons creating a sense of infinite depth. High detail, crisp black lines for adult relaxation."
+  },
+  {
+   "title_en": "Muqarnas Architectural Mandala",
+   "title_ar": "مندالا المقرنصات المعمارية",
+   "prompt": "A top-down circular perspective of a Muqarnas vaulting pattern, creating a 3D geometric effect through 2D lines. Concentric rings of faceted diamond shapes and stars, highly intricate and mathematical."
+  }
+ ],
+ "seed": "bmxwq8k0zbaf"
+}
