@@ -1,0 +1,22 @@
+{
+  "appName": "متجر الهدف",
+  "appId": "com.tasawk.hdfstore",
+  "summary": "تطبيق متجر الهدف للتسوق الإلكتروني، يوفر تجربة تصفح سلسة وسريعة للمنتجات مع دعم كامل للغة العربية.",
+  "version": 56,
+  "history": "• مستورد من سورس (٢١‏/١٢‏/٢٠٢٦)\n• الإصدار 56: تحديث الهوية فقط (الاسم / الأيقونة / السبلاش) بدون تغيير في الكود",
+  "discussion": "",
+  "telemetry": true,
+  "updateCheck": true,
+  "forceUpdate": false,
+  "web": false,
+  "aab": false,
+  "ios": true,
+  "push": false,
+  "engine": "flutter",
+  "orientation": "portrait",
+  "pingUrl": "https://n8-yso.site/webhook/android-builder-ping",
+  "splash": false,
+  "splashColor": "#FFFFFF",
+  "hasIcon": false,
+  "description": "تطبيق متجر الهدف"
+}
