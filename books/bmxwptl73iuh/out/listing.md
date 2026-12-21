@@ -31,3 +31,8 @@ Dive into a world of underwater wonder with the Cute Ocean Animals Coloring Book
 - Trim: 8.5x11 in, bleed: no, paper: white, ink: black
 - Pages: 24 — spine 0.0540 in — cover 17.3040 × 11.2500 in
 - Est. printing cost (US): $2.84 — min list price ≈ $4.74 — suggested $7.99 → royalty ≈ $1.16
+
+## ملاحظات
+
+- الصور من المصدر المجاني (FLUX) ومكبّرة لـ 300 DPI — راجع الجودة قبل النشر.
+- المحتوى/الصور مولّدة بالذكاء الاصطناعي — لازم تختار "AI-generated" في سؤال المحتوى عند الرفع على KDP.
