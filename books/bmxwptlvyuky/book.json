@@ -1,0 +1,177 @@
+{
+ "id": "bmxwptlvyuky",
+ "type": "activity",
+ "lang": "bi",
+ "trim": "8.5x11",
+ "paper": "white",
+ "bleed": false,
+ "ink": "black",
+ "pages": 120,
+ "style": "lined",
+ "lineGap": 0.32,
+ "plannerKind": "daily",
+ "singleSided": true,
+ "imageSource": "auto",
+ "title": "Animals and Food Bilingual Activity Book for Kids",
+ "subtitle": "Fun English and Arabic Word Search Puzzles and Mazes for Ages 6-9",
+ "title_ar": "كتاب أنشطة الحيوانات والطعام للأطفال باللغتين العربية والإنجليزية",
+ "author": "Hadaf Kids",
+ "description": "<p>Looking for an engaging and educational activity book for your child? <b>Animals and Food Bilingual Activity Book for Kids</b> offers a delightful mix of fun word search puzzles and exciting mazes tailored for children aged 6 to 9!</p><p>This unique puzzle book helps young learners expand their vocabulary in both <i>English</i> and <i>Arabic</i>. Perfect for bilingual households, language learners, or kids who love solving fun challenges while discovering their favorite animals and delicious foods.</p><p><b>Inside this fun-filled activity book, you will find:</b></p><ul><li><b>4 Word Search Puzzles:</b> Packed with colorful themes featuring popular animals, yummy fruits, treats, and jungle creatures in English and Arabic.</li><li><b>3 Challenging Mazes:</b> Designed to boost critical thinking, spatial awareness, and problem-solving skills.</li><li><b>Bilingual Learning:</b> High-frequency vocabulary words with Arabic translations to build early language confidence.</li><li><b>Perfect Size:</b> Standard activity book layout with clear, easy-to-read text for young readers.</li></ul><p>Whether at home, on road trips, or during quiet study time, this book keeps screen-free entertainment exciting and educational. Help your child master new words and navigate fun mazes today!</p>",
+ "backText": "Double the fun with bilingual puzzles! Keep young minds active with exciting word searches and mazes featuring favorite animals and tasty foods. Perfect for kids ages 6-9 to practice English and Arabic vocabulary while building critical thinking skills. Ideal for home learning, travel, and screen-free entertainment.",
+ "keywords": [
+  "arabic english word search puzzle book kids",
+  "bilingual activity book arabic english 6 9",
+  "fun animal food maze puzzles for children",
+  "learn arabic vocabulary word find pages",
+  "screen free educational activity book 7 8",
+  "arabic language workbook for beginner kids",
+  "fun travel activity games for boys girls"
+ ],
+ "categories": [
+  "Books > Children's Books > Activities, Crafts & Games > Activity Books",
+  "Books > Children's Books > Puzzles & Games > Word Search",
+  "Books > Children's Books > Education & Reference > Foreign Language Study"
+ ],
+ "ageRange": "6-9",
+ "theme": {
+  "primary": "#1E3A8A",
+  "secondary": "#F59E0B"
+ },
+ "cover": {
+  "prompt": "A vibrant and cheerful children's book cover illustration featuring friendly cartoon animals having a picnic with delicious foods. A smiling lion, panda, and rabbit sitting together on a green grassy meadow surrounded by red apples, yellow cheese, and pizza. Bright colorful vector art style, playful atmosphere, clean composition, soft shadows, warm sunny lighting, high resolution, no text or letters."
+ },
+ "character": "",
+ "seed": "bmxwptlvyuky",
+ "puzzles": [
+  {
+   "kind": "words",
+   "lang": "en",
+   "title_en": "Farm Animals",
+   "title_ar": "حيوانات المزرعة",
+   "words_en": [
+    "HORSE",
+    "COW",
+    "SHEEP",
+    "DUCK",
+    "GOAT",
+    "CHICKEN",
+    "RABBIT",
+    "DONKEY",
+    "TURKEY",
+    "PIG"
+   ],
+   "words_ar": [
+    "حصان",
+    "بقرة",
+    "خروف",
+    "بطة",
+    "ماعز",
+    "دجاجة",
+    "ارنب",
+    "حمار"
+   ]
+  },
+  {
+   "kind": "maze",
+   "level": 2,
+   "title_en": "Maze 1",
+   "title_ar": "متاهة 1"
+  },
+  {
+   "kind": "words",
+   "lang": "ar",
+   "title_en": "Tasty Fruits",
+   "title_ar": "الفواكه اللذيذة",
+   "words_en": [
+    "APPLE",
+    "BANANA",
+    "ORANGE",
+    "GRAPE",
+    "MANGO",
+    "PEACH",
+    "LEMON",
+    "MELON",
+    "BERRY",
+    "CHERRY"
+   ],
+   "words_ar": [
+    "تفاح",
+    "موز",
+    "برتقال",
+    "عنب",
+    "مانجو",
+    "خوخ",
+    "ليمون",
+    "بطيخ"
+   ]
+  },
+  {
+   "kind": "maze",
+   "level": 2,
+   "title_en": "Maze 2",
+   "title_ar": "متاهة 2"
+  },
+  {
+   "kind": "words",
+   "lang": "en",
+   "title_en": "Wild Animals",
+   "title_ar": "الحيوانات البرية",
+   "words_en": [
+    "LION",
+    "TIGER",
+    "ZEBRA",
+    "GIRAFFE",
+    "MONKEY",
+    "BEAR",
+    "PANDA",
+    "ELEPHANT",
+    "FOX",
+    "WOLF"
+   ],
+   "words_ar": [
+    "اسد",
+    "نمر",
+    "فيل",
+    "زرافة",
+    "قرد",
+    "دب",
+    "باندا",
+    "ثعلب"
+   ]
+  },
+  {
+   "kind": "maze",
+   "level": 2,
+   "title_en": "Maze 3",
+   "title_ar": "متاهة 3"
+  },
+  {
+   "kind": "words",
+   "lang": "ar",
+   "title_en": "Delicious Food",
+   "title_ar": "الطعام اللذيذ",
+   "words_en": [
+    "BREAD",
+    "CHEESE",
+    "PIZZA",
+    "PASTA",
+    "RICE",
+    "SOUP",
+    "SALAD",
+    "CAKE",
+    "COOKIE",
+    "BURGER"
+   ],
+   "words_ar": [
+    "خبز",
+    "جبن",
+    "بيتزا",
+    "ارز",
+    "حساء",
+    "سلطة",
+    "كعك",
+    "حلوى"
+   ]
+  }
+ ]
+}
