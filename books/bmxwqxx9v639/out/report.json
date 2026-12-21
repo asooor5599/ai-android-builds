@@ -1,0 +1,103 @@
+{
+ "ok": true,
+ "id": "bmxwqxx9v639",
+ "type": "coloring",
+ "lang": "en",
+ "title": "Mindful Mandalas: A Zen Coloring Journey",
+ "pages": 26,
+ "trim": "8.5x11",
+ "trimIn": [
+  8.5,
+  11
+ ],
+ "bleed": false,
+ "paper": "white",
+ "ink": "black",
+ "spineIn": 0.0586,
+ "coverIn": [
+  17.3086,
+  11.25
+ ],
+ "interiorIn": [
+  8.5,
+  11.0
+ ],
+ "coverPx": [
+  5193,
+  3375
+ ],
+ "printCostUSD": 2.84,
+ "minPriceUSD": 4.74,
+ "suggestedPriceUSD": 7.99,
+ "royaltyUSD": 1.16,
+ "images": {
+  "gemini": 0,
+  "free": 1,
+  "failed": 0,
+  "cached": 0
+ },
+ "checks": [
+  {
+   "ok": true,
+   "msg": "عدد الصفحات 26 (الحد الأدنى 24)"
+  },
+  {
+   "ok": true,
+   "msg": "عدد الصفحات ضمن الحد الأعلى 828"
+  },
+  {
+   "ok": true,
+   "msg": "عدد الصفحات زوجي"
+  },
+  {
+   "ok": true,
+   "msg": "مقاس صفحات الداخل 8.500 × 11.000 إنش (بدون نزيف)"
+  },
+  {
+   "ok": true,
+   "msg": "مقاس الغلاف 17.309 × 11.250 إنش وعرض الكعب 0.059 إنش"
+  },
+  {
+   "ok": true,
+   "msg": "الخطوط مضمّنة داخل ملف PDF"
+  },
+  {
+   "ok": true,
+   "msg": "كل الصور اتولدت"
+  },
+  {
+   "ok": true,
+   "msg": "بدون نص على الكعب (KDP تسمح بنص الكعب من 80 صفحة)"
+  }
+ ],
+ "warnings": [
+  "الصور من المصدر المجاني (FLUX) ومكبّرة لـ 300 DPI — راجع الجودة قبل النشر.",
+  "المحتوى/الصور مولّدة بالذكاء الاصطناعي — لازم تختار \"AI-generated\" في سؤال المحتوى عند الرفع على KDP."
+ ],
+ "files": {
+  "cover.pdf": 603161,
+  "ebook_cover.jpg": 393788,
+  "interior.pdf": 69901,
+  "preview-01.jpg": 9408,
+  "preview-02.jpg": 4755,
+  "preview-03.jpg": 6285,
+  "preview-04.jpg": 19993,
+  "preview-05.jpg": 3603,
+  "preview-06.jpg": 40029,
+  "preview-07.jpg": 3603,
+  "preview-08.jpg": 39999,
+  "preview-cover.jpg": 59156
+ },
+ "previews": [
+  "preview-01.jpg",
+  "preview-02.jpg",
+  "preview-03.jpg",
+  "preview-04.jpg",
+  "preview-05.jpg",
+  "preview-06.jpg",
+  "preview-07.jpg",
+  "preview-08.jpg"
+ ],
+ "ebook": [],
+ "builtAt": "2026-12-21T04:01:40Z"
+}
