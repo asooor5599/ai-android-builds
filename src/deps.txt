@@ -1,0 +1,13 @@
+webview_flutter
+connectivity_plus
+shared_preferences
+firebase_core
+firebase_remote_config
+firebase_messaging
+firebase_analytics
+flutter_local_notifications
+cached_network_image
+url_launcher
+flutter_inappwebview
+permission_handler
+location
