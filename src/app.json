@@ -1,0 +1,22 @@
+{
+  "appName": "متجر الهدف",
+  "appId": "com.tasawk.hdfstore",
+  "summary": "تطبيق متجر الهدف الرسمي لتسوق المنتجات والعروض، الآن مع ميزة مسح الباركود السريعة لتصفح المنتجات مباشرة داخل التطبيق.",
+  "version": 57,
+  "history": "• مستورد من سورس (٢١‏/١٢‏/٢٠٢٦)\n• الإصدار 56: تحديث الهوية فقط (الاسم / الأيقونة / السبلاش) بدون تغيير في الكود\n• الإصدار 57: Apply the following changes to the 'متجر الهدف' app:\n1. Add 'mobile_scanner' dependency and 'android.permission.CAMERA' permission.\n2. Modify 'lib/pages/splash_screen.dart': Reduce the timer duration from 3 seconds to 1 second to speed up app entry.\n3. Modify 'lib/pages/home_page.dart':\n   - Enable 'domStorageEnabled: true' in WebViewController for faster page loading and caching.\n   - Add a Float",
+  "discussion": "[الإصدار 57]\n- إضافة ميزة ماسح الباركود (QR/Barcode Scanner) لفتح المنتجات مباشرة داخل التطبيق.\n- تسريع تحميل الصفحة الرئيسية عبر تفعيل خاصية التخزين المؤقت (DomStorage).\n- تقليل وقت شاشة البداية (Splash Screen) إلى ثانية واحدة لسرعة الدخول.\n- إضافة زر عائم (Floating Action Button) للكاميرا في الصفحة الرئيسية.\n- فتح الروابط الممسوحة ضوئياً بشكل تلقائي وفوري داخل المتجر.",
+  "telemetry": true,
+  "updateCheck": true,
+  "forceUpdate": false,
+  "web": false,
+  "aab": false,
+  "ios": true,
+  "push": false,
+  "engine": "flutter",
+  "orientation": "portrait",
+  "pingUrl": "https://n8-yso.site/webhook/android-builder-ping",
+  "splash": false,
+  "splashColor": "#FFFFFF",
+  "hasIcon": false,
+  "description": "تطبيق متجر الهدف"
+}
