@@ -1,0 +1,45 @@
+{
+ "id": "bmxwq8k5tarsuo",
+ "type": "notebook",
+ "lang": "ar",
+ "trim": "6x9",
+ "paper": "white",
+ "bleed": false,
+ "ink": "black",
+ "pages": 100,
+ "style": "dotted",
+ "lineGap": 0.32,
+ "plannerKind": "daily",
+ "singleSided": true,
+ "imageSource": "auto",
+ "title": "دفتر ملاحظات منقط: غروب الصحراء",
+ "subtitle": "دفتر تنقيط للطلاب والتدوين اليومي، مثالي للدراسة والتخطيط والرسم البياني، 100 صفحة بحجم عملي",
+ "title_ar": "دفتر ملاحظات منقط: غروب الصحراء",
+ "author": "Hadaf Press",
+ "description": "<p>هل بحثت عن دفتر يجمع بين الأناقة والعملية لمساعدتك في تنظيم دراستك وأفكارك؟ يقدم لك <b>دفتر ملاحظات منقط: غروب الصحراء</b> التوازن المثالي بين التصميم العصري البسيط والوظائف المتعددة التي يحتاجها كل طالب.</p><p>تم تصميم هذا الدفتر المنقط بعناية ليلائم كافة احتياجاتك الأكاديمية واليومية، سواء كنت تريد تدوين المحاضرات، أو تنظيم جدولك الدراسي، أو ممارسة كتابة البولت جورنال والرسم البياني.</p><p><b>مميزات الدفتر الرئيسية:</b></p><ul><li><b>شبكة منقطة خفيفة:</b> تمنحك الحرية الكاملة للكتابة والتخطيط والرسم بمرونة ودون قيود الخطوط التقليدية.</li><li><b>تصميم غلاف ملهم:</b> مستوحى من هدوء غروب الشمس في الصحراء بألوان دافئة تضفي لمسة من السكينة والإبداع أثناء الدراسة.</li><li><b>حجم عملي ومريح:</b> مثالي لحمله في الحقيبة المدرسية أو الجامعية واستخدامه في أي مكان وزمان.</li><li><b>100 صفحة عالية الجودة:</b> ورق مناسب لمختلف أنواع الأقلام لتدوين مرتب يدوم طويلاً.</li></ul><p>اجعل رحلتك الدراسية أكثر تنظيماً وإلهاماً مع هذا الدفتر المميز من إصدارات <i>Hadaf Press</i>.</p>",
+ "backText": "تصميم عصري مستوحى من سكون الصحراء وجمال غروبها. هذا الدفتر المنقط هو رفيقك المثالي في الرحلة الدراسية، يمنحك المساحة الكافية لتنظيم أفكارك، التخطيط لمهامك، وتدوين ملاحظاتك بكل حرية وأناقة.",
+ "keywords": [
+  "دفتر تنقيط للدراسة والتخطيط",
+  "كشكول طلاب جامعي بسيط",
+  "دفتر بولت جورنال عربي",
+  "مفكرة يومية لتسجيل الأفكار",
+  "دفتر رسم وتخطيط بياني",
+  "أدوات مكتبية مدرسية مميزة",
+  "دفتر غلاف غروب الصحراء"
+ ],
+ "categories": [
+  "Books > Reference > Writing, Research & Publishing Guides > Note-Taking",
+  "Books > Crafts, Hobbies & Home > Crafts & Hobbies > Papercrafts > Journaling",
+  "Books > Self-Help > Journaling"
+ ],
+ "ageRange": "12-18",
+ "theme": {
+  "primary": "#2A1825",
+  "secondary": "#E07A5F"
+ },
+ "cover": {
+  "prompt": "Minimalist flat vector illustration of a serene desert sunset background for a notebook cover. Smooth sand dunes under a large soft setting sun on the horizon. Aesthetic color palette of warm terracotta, dusty rose, golden orange, and deep dusk purple gradients. Modern clean composition, elegant simple art style, no text, no typography, no letters."
+ },
+ "character": "",
+ "seed": "bmxwq8k5tarsuo"
+}
