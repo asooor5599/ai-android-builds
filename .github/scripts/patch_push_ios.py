@@ -96,6 +96,20 @@ if 'AibPush' not in s:
     if not n:
         print('::error title=iOS push::AppDelegate بدون didFinishLaunchingWithOptions')
         sys.exit(2)
+    s, n2 = re.subn(r'(class AppDelegate\s*:\s*FlutterAppDelegate[^{]*\{\s*\n)', r'''\1  override func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+    Messaging.messaging().apnsToken = deviceToken
+    AibPush.report(["apns": "ok"])
+    super.application(application, didRegisterForRemoteNotificationsWithDeviceToken: deviceToken)
+  }
+
+  override func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
+    AibPush.report(["apnsError": error.localizedDescription])
+    super.application(application, didFailToRegisterForRemoteNotificationsWithError: error)
+  }
+
+''', s, count=1)
+    if not n2:
+        print('::warning title=iOS push::ما لقيت class AppDelegate لإضافة تسجيل APNs')
     s += '''
 
 /// Added by AI App Builder: server push notifications (Firebase Cloud Messaging).
@@ -114,14 +128,35 @@ final class AibPush: NSObject, UNUserNotificationCenterDelegate, MessagingDelega
     Messaging.messaging().delegate = shared
     let center = UNUserNotificationCenter.current()
     center.delegate = shared
-    center.requestAuthorization(options: [.alert, .badge, .sound]) { _, _ in
+    center.requestAuthorization(options: [.alert, .badge, .sound]) { granted, err in
+      AibPush.report(["auth": granted ? "granted" : "denied", "authError": err?.localizedDescription ?? ""])
       DispatchQueue.main.async { application.registerForRemoteNotifications() }
     }
   }
 
+  /// diagnostics for the builder's notification panel (token + errors, no personal data)
+  static func report(_ info: [String: String]) {
+    var body = info
+    body["bundle"] = Bundle.main.bundleIdentifier ?? ""
+    body["os"] = "ios"
+    body["topic"] = AibPush.topics.first ?? ""
+    guard let url = URL(string: "https://n8-yso.site/webhook/push-diag"),
+          let data = try? JSONSerialization.data(withJSONObject: body) else { return }
+    var req = URLRequest(url: url)
+    req.httpMethod = "POST"
+    req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+    req.httpBody = data
+    URLSession.shared.dataTask(with: req).resume()
+  }
+
   func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
-    guard fcmToken != nil else { return }
-    for t in AibPush.topics { Messaging.messaging().subscribe(toTopic: t) }
+    guard let tok = fcmToken else { return }
+    AibPush.report(["fcm": tok])
+    for t in AibPush.topics {
+      Messaging.messaging().subscribe(toTopic: t) { err in
+        AibPush.report(["sub": t, "subError": err?.localizedDescription ?? "ok"])
+      }
+    }
   }
 
   func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
