@@ -1,0 +1,100 @@
+{
+ "ok": true,
+ "id": "bmxwq8k5tarsuo",
+ "type": "notebook",
+ "lang": "ar",
+ "title": "دفتر ملاحظات منقط: غروب الصحراء",
+ "pages": 100,
+ "trim": "6x9",
+ "trimIn": [
+  6,
+  9
+ ],
+ "bleed": false,
+ "paper": "white",
+ "ink": "black",
+ "spineIn": 0.2252,
+ "coverIn": [
+  12.4752,
+  9.25
+ ],
+ "interiorIn": [
+  6.0,
+  9.0
+ ],
+ "coverPx": [
+  3743,
+  2775
+ ],
+ "printCostUSD": 2.3,
+ "minPriceUSD": 3.84,
+ "suggestedPriceUSD": 6.99,
+ "royaltyUSD": 1.2,
+ "images": {
+  "gemini": 0,
+  "free": 1,
+  "failed": 0,
+  "cached": 0
+ },
+ "checks": [
+  {
+   "ok": true,
+   "msg": "عدد الصفحات 100 (الحد الأدنى 24)"
+  },
+  {
+   "ok": true,
+   "msg": "عدد الصفحات ضمن الحد الأعلى 828"
+  },
+  {
+   "ok": true,
+   "msg": "عدد الصفحات زوجي"
+  },
+  {
+   "ok": true,
+   "msg": "مقاس صفحات الداخل 6.000 × 9.000 إنش (بدون نزيف)"
+  },
+  {
+   "ok": true,
+   "msg": "مقاس الغلاف 12.475 × 9.250 إنش وعرض الكعب 0.225 إنش"
+  },
+  {
+   "ok": true,
+   "msg": "الخطوط مضمّنة داخل ملف PDF"
+  },
+  {
+   "ok": true,
+   "msg": "كل الصور اتولدت"
+  }
+ ],
+ "warnings": [
+  "KDP ما تقبل الكتب الورقية باللغة العربية حالياً — ارفع النسخة الإلكترونية (DOCX أو EPUB). ملفات PDF للطباعة خارج KDP.",
+  "الصور من المصدر المجاني (FLUX) ومكبّرة لـ 300 DPI — راجع الجودة قبل النشر.",
+  "المحتوى/الصور مولّدة بالذكاء الاصطناعي — لازم تختار \"AI-generated\" في سؤال المحتوى عند الرفع على KDP."
+ ],
+ "files": {
+  "cover.pdf": 254215,
+  "ebook_cover.jpg": 272259,
+  "interior.pdf": 3097680,
+  "preview-001.jpg": 6723,
+  "preview-002.jpg": 3272,
+  "preview-003.jpg": 4334,
+  "preview-004.jpg": 15409,
+  "preview-005.jpg": 14945,
+  "preview-006.jpg": 15409,
+  "preview-007.jpg": 14945,
+  "preview-008.jpg": 15409,
+  "preview-cover.jpg": 44203
+ },
+ "previews": [
+  "preview-001.jpg",
+  "preview-002.jpg",
+  "preview-003.jpg",
+  "preview-004.jpg",
+  "preview-005.jpg",
+  "preview-006.jpg",
+  "preview-007.jpg",
+  "preview-008.jpg"
+ ],
+ "ebook": [],
+ "builtAt": "2026-12-21T03:47:41Z"
+}
