@@ -1,0 +1,51 @@
+name: delete-app
+run-name: delete ${{ inputs.tag }}
+on:
+  workflow_dispatch:
+    inputs:
+      tag:    { description: 'وسم الإصدار (build-...)', required: true }
+      app_id: { description: 'اسم الحزمة', required: false, default: '' }
+permissions:
+  contents: write
+concurrency:
+  group: delete-app
+  cancel-in-progress: false
+jobs:
+  delete:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Delete release, tag and source branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+          APP_ID: ${{ inputs.app_id }}
+          R: ${{ github.repository }}
+        run: |
+          set -e
+          [[ "$TAG" =~ ^build-[A-Za-z0-9._-]+$ ]] || { echo "::error::وسم غير صالح"; exit 1; }
+          [[ -z "$APP_ID" || "$APP_ID" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "::error::اسم حزمة غير صالح"; exit 1; }
+          gh release delete "$TAG" -R "$R" --yes --cleanup-tag || echo "release already gone"
+          gh api -X DELETE "repos/$R/git/refs/tags/$TAG" 2>/dev/null || true
+          gh api -X DELETE "repos/$R/git/refs/heads/app/${TAG#build-}" 2>/dev/null || echo "no source branch"
+          left=0
+          if [ -n "$APP_ID" ]; then
+            left=$(gh api "repos/$R/releases?per_page=100" --paginate --jq "[.[] | select((.body // \"\") | contains(\"\\\"appId\\\":\\\"$APP_ID\\\"\"))] | length" | awk '{s+=$1} END {print s+0}')
+          fi
+          echo "remaining releases for $APP_ID: $left"
+          echo "LEFT=$left" >> "$GITHUB_ENV"
+      - name: Remove the web and iPhone install pages when no version is left
+        if: ${{ env.LEFT == '0' && inputs.app_id != '' }}
+        env:
+          WEB_DEPLOY_TOKEN: ${{ secrets.WEB_DEPLOY_TOKEN }}
+          APP_ID: ${{ inputs.app_id }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          set -e
+          [ -n "$WEB_DEPLOY_TOKEN" ] || { echo "no web token"; exit 0; }
+          git clone --depth 1 "https://x-access-token:${WEB_DEPLOY_TOKEN}@github.com/$OWNER/ai-apps-web.git" pages
+          cd pages
+          git config user.name "aib-bot"; git config user.email "aib-bot@users.noreply.github.com"
+          changed=0
+          for d in "$APP_ID" "ipa/$APP_ID"; do if [ -e "$d" ]; then git rm -rq "$d"; changed=1; fi; done
+          [ "$changed" = 1 ] && git commit -qm "delete $APP_ID" && git push -q || echo "nothing to remove"
