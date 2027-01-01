@@ -1,0 +1,22 @@
+{
+  "appName": "HDF Remote",
+  "appId": "sa.com.hdf.remote",
+  "summary": "تطبيق الإدارة للتحكم عن بعد بأجهزة الشركة: الشاشة والتحكم والملفات والاعتماد.",
+  "version": 2,
+  "history": "• الإصدار 2: إشعارات، رجوع تلقائي للجلسة، استعادة التحكم، اختصارات أكثر، تثبيت الأجهزة، لقطة شاشة.",
+  "discussion": "",
+  "telemetry": false,
+  "updateCheck": false,
+  "forceUpdate": false,
+  "web": false,
+  "aab": false,
+  "ios": true,
+  "push": true,
+  "engine": "flutter",
+  "orientation": "portrait",
+  "pingUrl": "",
+  "splash": true,
+  "splashColor": "#16374D",
+  "hasIcon": true,
+  "description": "نسخة الجوال من برنامج HDF Remote للإدارة."
+}

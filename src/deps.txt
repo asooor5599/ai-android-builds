@@ -1,0 +1,11 @@
+flutter_webrtc
+local_auth
+flutter_secure_storage
+shared_preferences
+file_selector
+image_picker
+path_provider
+share_plus
+crypto
+wakelock_plus
+gal

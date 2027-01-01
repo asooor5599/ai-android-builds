@@ -115,7 +115,6 @@ if 'AibPush' not in s:
 /// Added by AI App Builder: server push notifications (Firebase Cloud Messaging).
 final class AibPush: NSObject, UNUserNotificationCenterDelegate, MessagingDelegate {
   static let shared = AibPush()
-  static let topics = [%(topic)s, "all"]
 
   static func start(_ application: UIApplication) {
     if FirebaseApp.app() == nil {
@@ -134,30 +133,14 @@ final class AibPush: NSObject, UNUserNotificationCenterDelegate, MessagingDelega
     }
   }
 
-  /// diagnostics for the builder's notification panel (token + errors, no personal data)
+  /// kept on the phone only; the Dart side reads it
   static func report(_ info: [String: String]) {
-    var body = info
-    body["bundle"] = Bundle.main.bundleIdentifier ?? ""
-    body["os"] = "ios"
-    body["topic"] = AibPush.topics.first ?? ""
-    body["model"] = UIDevice.current.model + " " + UIDevice.current.systemVersion
-    guard let url = URL(string: "https://n8-yso.site/webhook/push-diag"),
-          let data = try? JSONSerialization.data(withJSONObject: body) else { return }
-    var req = URLRequest(url: url)
-    req.httpMethod = "POST"
-    req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-    req.httpBody = data
-    URLSession.shared.dataTask(with: req).resume()
+    for (k, v) in info { UserDefaults.standard.set(v, forKey: "flutter.hdf_push_" + k) }
   }
 
   func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
     guard let tok = fcmToken else { return }
-    AibPush.report(["fcm": tok])
-    for t in AibPush.topics {
-      Messaging.messaging().subscribe(toTopic: t) { err in
-        AibPush.report(["sub": t, "subError": err?.localizedDescription ?? "ok"])
-      }
-    }
+    AibPush.report(["token": tok])
   }
 
   func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
@@ -167,10 +150,12 @@ final class AibPush: NSObject, UNUserNotificationCenterDelegate, MessagingDelega
 
   func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
                               withCompletionHandler completionHandler: @escaping () -> Void) {
+    let info = response.notification.request.content.userInfo
+    AibPush.report(["open": (info["kind"] as? String ?? "") + "|" + (info["device"] as? String ?? "")])
     completionHandler()
   }
 }
-''' % {'topic': q(topic), 'gid': q(o['googleAppID']), 'sid': q(o['gcmSenderID']), 'key': q(o.get('apiKey', '')),
+''' % {'gid': q(o['googleAppID']), 'sid': q(o['gcmSenderID']), 'key': q(o.get('apiKey', '')),
        'pid': q(o.get('projectID', '')), 'bid': q(o.get('bundleID', ''))}
     open(ad, 'w', encoding='utf-8').write(s)
 
